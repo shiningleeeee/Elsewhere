@@ -7,7 +7,7 @@
 **Stay here. Be elsewhere.**
 *身在此处，心在别处。*
 
-A standalone [Antigravity](https://github.com/shiningleeeee/elsewhere) UI theme plugin pairing monumental natural photography and a live Newtonian three-body simulation with quiet, WCAG AA–verified workspaces.
+A standalone [Antigravity](https://github.com/shiningleeeee/Elsewhere) UI theme plugin pairing monumental natural photography and a live Newtonian three-body simulation with quiet, WCAG AA–verified workspaces.
 
 *Vast nature, small life, quiet workspace.*
 
@@ -85,13 +85,13 @@ Clone this repository directly into your Antigravity global plugins directory as
 ### macOS / Linux
 
 ```bash
-git clone https://github.com/shiningleeeee/elsewhere.git ~/.gemini/config/plugins/elsewhere
+git clone https://github.com/shiningleeeee/Elsewhere.git ~/.gemini/config/plugins/elsewhere
 ```
 
 ### Windows (PowerShell)
 
 ```powershell
-git clone https://github.com/shiningleeeee/elsewhere.git "$env:USERPROFILE\.gemini\config\plugins\elsewhere"
+git clone https://github.com/shiningleeeee/Elsewhere.git "$env:USERPROFILE\.gemini\config\plugins\elsewhere"
 ```
 
 ### Apply a Theme

@@ -1,0 +1,9 @@
+# Ephemeral live-streamed wallpaper frames & local simulation state
+assets/no-fixed-sun/live-*.svg
+.no_fixed_sun_data/
+*.tmp
+
+# OS and editor artifacts
+.DS_Store
+Thumbs.db
+desktop.ini

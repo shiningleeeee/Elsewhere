@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <linearGradient id="frame-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#192330"/>
+      <stop offset="100%" stop-color="#0b1017"/>
+    </linearGradient>
+    <linearGradient id="frame-stroke" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#9cb0c4" stop-opacity="0.72"/>
+      <stop offset="55%" stop-color="#d4a36a" stop-opacity="0.92"/>
+      <stop offset="100%" stop-color="#62788e" stop-opacity="0.55"/>
+    </linearGradient>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#162230"/>
+      <stop offset="58%" stop-color="#354b60"/>
+      <stop offset="86%" stop-color="#a88765"/>
+      <stop offset="100%" stop-color="#d4a36a"/>
+    </linearGradient>
+    <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1b2836"/>
+      <stop offset="100%" stop-color="#0b1119"/>
+    </linearGradient>
+    <clipPath id="portal-clip">
+      <path d="M 38 96 V 56 A 26 26 0 0 1 90 56 V 96 Z"/>
+    </clipPath>
+  </defs>
+
+  <!-- Outer rounded medallion with ~11% transparent margin -->
+  <rect x="14" y="14" width="100" height="100" rx="24" fill="url(#frame-bg)" stroke="url(#frame-stroke)" stroke-width="2"/>
+
+  <!-- Arched window opening onto a vast distant horizon -->
+  <g clip-path="url(#portal-clip)">
+    <!-- Sky -->
+    <rect x="36" y="28" width="56" height="44" fill="url(#sky)"/>
+    <!-- Subtle distant ridge / cloud curve -->
+    <path d="M 36 66 Q 55 57 70 63 T 94 61 V 73 H 36 Z" fill="#1e2d3c" fill-opacity="0.72"/>
+    <!-- Calm dark expanse below horizon -->
+    <rect x="36" y="71" width="56" height="27" fill="url(#sea)"/>
+    <!-- Horizon shimmer -->
+    <line x1="38" y1="71" x2="90" y2="71" stroke="#ebd0aa" stroke-opacity="0.55" stroke-width="1"/>
+    <!-- Minuscule passing spark & delicate trail -->
+    <path d="M 52 82 Q 63 81 73 79" fill="none" stroke="#ebd0aa" stroke-opacity="0.55" stroke-width="1.1" stroke-linecap="round"/>
+    <circle cx="74.5" cy="78.8" r="3.6" fill="#d4724c" fill-opacity="0.35"/>
+    <circle cx="74.5" cy="78.8" r="1.5" fill="#f9e6c8"/>
+    <!-- Faint lone star above -->
+    <circle cx="54" cy="44" r="1.1" fill="#e5edf4" fill-opacity="0.75"/>
+  </g>
+
+  <!-- Crisp architectural arch hairline -->
+  <path d="M 38 96 V 56 A 26 26 0 0 1 90 56 V 96 Z" fill="none" stroke="#d4a36a" stroke-opacity="0.68" stroke-width="1.5"/>
+</svg>

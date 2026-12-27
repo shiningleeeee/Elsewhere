@@ -1,0 +1,62 @@
+{
+  "id": "where-light-ends-light",
+  "label": "The Sea Above Us",
+  "mode": "light",
+  "seeds": {
+    "background": "#e2eff7",
+    "foreground": "#0c2034",
+    "primary": "#075a72",
+    "primaryForeground": "#f7fbfe",
+    "codeForeground": "#0a546b",
+    "sidebar": "#d7e7f2",
+    "card": "#f7fbfef5",
+    "homeGlow": "#00000000",
+    "border": "#0c20341c",
+    "cardBorder": "#0c203430",
+    "link": "#075a72",
+    "success": "#0b625c",
+    "warning": "#884313",
+    "error": "#a33443",
+    "sidebarStrong": "#cde0ee",
+    "cardStrong": "#fafdff",
+    "borderStrong": "#0c203442",
+    "cardBorderStrong": "#0c20345a"
+  },
+  "syntax": {
+    "comment": "#465f75",
+    "punctuation": "#425b70",
+    "property": "#125073",
+    "deleted": "#a33443",
+    "inserted": "#0b625c",
+    "tag": "#075a72",
+    "constant": "#884313",
+    "number": "#884313",
+    "string": "#0b625c",
+    "attrName": "#59498c",
+    "builtin": "#17507a",
+    "operator": "#344f66",
+    "variable": "#0c2034",
+    "attrValue": "#0b625c",
+    "keyword": "#604991",
+    "function": "#115580",
+    "className": "#184a75",
+    "regex": "#7d4069"
+  },
+  "wallpapers": {
+    "home": {
+      "src": "assets/where-light-ends/home-light.webp",
+      "rendering": "auto",
+      "opacity": 1
+    },
+    "chat": {
+      "src": "assets/where-light-ends/chat-light.webp",
+      "rendering": "auto",
+      "opacity": 1
+    },
+    "chatColumn": {
+      "src": "assets/where-light-ends/chat-column-light.svg",
+      "rendering": "auto",
+      "opacity": 1
+    }
+  }
+}

@@ -1,0 +1,57 @@
+{
+  "id": "silent-orbit-light",
+  "label": "Silent Orbit",
+  "mode": "light",
+  "seeds": {
+    "background": "#e5ebf2",
+    "foreground": "#172c42",
+    "primary": "#214f74",
+    "primaryForeground": "#f6f9fc",
+    "codeForeground": "#1d496e",
+    "sidebar": "#dce6f0",
+    "card": "#f4f8fcf2",
+    "homeGlow": "#00000000",
+    "border": "#1a36521c",
+    "cardBorder": "#1a36522e",
+    "link": "#174569",
+    "success": "#176653",
+    "warning": "#885118",
+    "error": "#a03741",
+    "sidebarStrong": "#d2dfec",
+    "cardStrong": "#f8fbfe",
+    "borderStrong": "#1a365242",
+    "cardBorderStrong": "#1a365259"
+  },
+  "syntax": {
+    "comment": "#516981",
+    "punctuation": "#4b637b",
+    "property": "#1e4f77",
+    "deleted": "#a03741",
+    "inserted": "#176653",
+    "tag": "#214f74",
+    "constant": "#914a23",
+    "number": "#914a23",
+    "string": "#1b685b",
+    "attrName": "#584c7d",
+    "builtin": "#24557e",
+    "operator": "#3c5670",
+    "variable": "#172c42",
+    "attrValue": "#1b685b",
+    "keyword": "#664787",
+    "function": "#225a87",
+    "className": "#1d4b73",
+    "regex": "#7a476c"
+  },
+  "wallpapers": {
+    "home": {
+      "src": "assets/silent-orbit/home-light.webp",
+      "rendering": "auto",
+      "opacity": 1
+    },
+    "chat": {
+      "src": "assets/silent-orbit/chat-light.webp",
+      "rendering": "auto",
+      "opacity": 1
+    }
+  }
+}

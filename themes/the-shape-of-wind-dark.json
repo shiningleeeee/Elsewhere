@@ -1,0 +1,57 @@
+{
+  "id": "the-shape-of-wind-dark",
+  "label": "The Shape of Wind",
+  "mode": "dark",
+  "seeds": {
+    "background": "#0a171c",
+    "foreground": "#e1edf1",
+    "primary": "#91cbd6",
+    "primaryForeground": "#0c222a",
+    "codeForeground": "#a8d9e7",
+    "sidebar": "#102126",
+    "card": "#162d37",
+    "homeGlow": "#00000000",
+    "border": "#aed8e023",
+    "cardBorder": "#a5cddb38",
+    "link": "#a6d9ed",
+    "success": "#88d1ae",
+    "warning": "#edc28c",
+    "error": "#ffa6b2",
+    "sidebarStrong": "#0d1b20",
+    "cardStrong": "#1c3743",
+    "borderStrong": "#aecfdc4d",
+    "cardBorderStrong": "#8fbac9"
+  },
+  "syntax": {
+    "comment": "#91aeba",
+    "punctuation": "#a8c2cc",
+    "property": "#f3b496",
+    "deleted": "#ffa6b2",
+    "inserted": "#88d1ae",
+    "tag": "#90d6df",
+    "constant": "#eac08f",
+    "number": "#eac08f",
+    "string": "#93d2ba",
+    "attrName": "#c5b4e5",
+    "builtin": "#a7cde9",
+    "operator": "#abc1ca",
+    "variable": "#e1edf1",
+    "attrValue": "#93d2ba",
+    "keyword": "#cfb8ee",
+    "function": "#9cd7ee",
+    "className": "#b2c6f1",
+    "regex": "#e8b0c9"
+  },
+  "wallpapers": {
+    "home": {
+      "src": "assets/the-shape-of-wind/home-dark.webp",
+      "rendering": "auto",
+      "opacity": 1
+    },
+    "chat": {
+      "src": "assets/the-shape-of-wind/chat-dark.webp",
+      "rendering": "auto",
+      "opacity": 1
+    }
+  }
+}

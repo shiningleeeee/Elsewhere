@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "no_fixed_sun": {
+      "command": "agy-node",
+      "args": [
+        "bridge/no-fixed-sun/mcp_server.cjs",
+        "--dual-camera-v24"
+      ]
+    }
+  }
+}

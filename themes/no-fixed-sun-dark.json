@@ -1,0 +1,62 @@
+{
+    "id":  "no-fixed-sun-dark",
+    "label":  "No Fixed Sun",
+    "mode":  "dark",
+    "seeds":  {
+                  "background":  "#08090c",
+                  "foreground":  "#eeeae2",
+                  "primary":  "#efd0a5",
+                  "primaryForeground":  "#151318",
+                  "codeForeground":  "#c7dcef",
+                  "sidebar":  "#111319",
+                  "card":  "#1b1d24f5",
+                  "homeGlow":  "#00000000",
+                  "border":  "#d9d7d21f",
+                  "cardBorder":  "#efe3ce35",
+                  "link":  "#b7d9f4",
+                  "success":  "#9ed4c4",
+                  "warning":  "#ffd598",
+                  "error":  "#f7a7a4",
+                  "sidebarStrong":  "#0c0e13",
+                  "cardStrong":  "#252831",
+                  "borderStrong":  "#d9d7d246",
+                  "cardBorderStrong":  "#efe3ce5c"
+              },
+    "syntax":  {
+                   "comment":  "#a9acb9",
+                   "punctuation":  "#b8bccb",
+                   "property":  "#c6dcef",
+                   "deleted":  "#f7a7a4",
+                   "inserted":  "#9ed4c4",
+                   "tag":  "#b7d9f4",
+                   "constant":  "#efc590",
+                   "number":  "#efc590",
+                   "string":  "#a5dccc",
+                   "attrName":  "#d2bfdf",
+                   "builtin":  "#c2d8f8",
+                   "operator":  "#c3c9d0",
+                   "variable":  "#eeeae2",
+                   "attrValue":  "#a5dccc",
+                   "keyword":  "#efd0a5",
+                   "function":  "#b7d9f4",
+                   "className":  "#d0ddf5",
+                   "regex":  "#e6b1d0"
+               },
+    "wallpapers":  {
+                       "home":  {
+                                    "src":  "assets/no-fixed-sun/home-dark.svg",
+                                    "rendering":  "auto",
+                                    "opacity":  1
+                                },
+                       "chat":  {
+                                    "src":  "assets/no-fixed-sun/chat-dark.svg",
+                                    "rendering":  "auto",
+                                    "opacity":  1
+                                },
+                       "chatColumn":  {
+                                          "src":  "assets/no-fixed-sun/chat-column-dark.svg",
+                                          "rendering":  "auto",
+                                          "opacity":  1
+                                      }
+                   }
+}

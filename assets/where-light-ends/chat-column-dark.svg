@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="hFeather" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0"/>
+      <stop offset="8%" stop-color="#ffffff" stop-opacity="0.5"/>
+      <stop offset="16%" stop-color="#ffffff" stop-opacity="1"/>
+      <stop offset="84%" stop-color="#ffffff" stop-opacity="1"/>
+      <stop offset="92%" stop-color="#ffffff" stop-opacity="0.5"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+    <mask id="colMask">
+      <rect width="1000" height="1000" fill="url(#hFeather)"/>
+    </mask>
+    <radialGradient id="topFishMist" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#0f2746" stop-opacity="0.60"/>
+      <stop offset="45%" stop-color="#0f2746" stop-opacity="0.38"/>
+      <stop offset="78%" stop-color="#0f2746" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#0f2746" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="botRimMist" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#193152" stop-opacity="0.38"/>
+      <stop offset="55%" stop-color="#193152" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#193152" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <g mask="url(#colMask)">
+    <ellipse cx="120" cy="80" rx="380" ry="280" fill="url(#topFishMist)"/>
+    <ellipse cx="910" cy="830" rx="220" ry="180" fill="url(#botRimMist)"/>
+  </g>
+</svg>

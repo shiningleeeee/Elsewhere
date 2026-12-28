@@ -3,11 +3,13 @@
 // No fixed sun, no certain tomorrow.
 // Runs natively via Antigravity's built-in `agy-node` runtime (zero external dependencies).
 //
-// Anti-flicker & low-CPU architecture:
-// - Streams 48-108 s continuous pure-CSS @keyframes segments (~7x fewer host reloads, low CPU)
-// - Aligns segment swaps to natural dark seams (scene = 0 between civilizations) whenever a rebirth occurs
-// - Stages temp files in PLUGIN_DATA/.staging (outside the watched plugins/elsewhere tree)
-// - Persists exact Yoshida-4 3D orbital state + civilization longevity chronicle in PLUGIN_DATA across restarts
+// Architecture (v2.5):
+// - Compact-support cubic-spline softening (Hernquist-Katz / Springel W2) + Yoshida-4 integrator
+// - Cleanly separates Simulation State, Playback State (wall-clock estimate), and Persisted State
+// - True visual pause: publishes a zero-animation static SVG snapshot at the current playback moment
+//   and resumes from that exact physical state without skipping ahead
+// - Tracks unbounded total past civilizations (`endedCount`) alongside trailing 12 records & all-time best
+// - Streams 75-180 s pure-CSS @keyframes segments (<= 512 KiB) staged off-tree in PLUGIN_DATA/.staging
 
 const fs = require('node:fs');
 const path = require('node:path');
@@ -29,10 +31,10 @@ const THEME_REL = 'themes/no-fixed-sun-dark.json';
 const ASSET_REL = 'assets/no-fixed-sun';
 const CHAT_COL_WALL = { src: 'assets/no-fixed-sun/chat-column-dark.svg', rendering: 'auto', opacity: 1 };
 
-const DAYS_PER_SEC = 18;    // 18 simulated days / real-second (~20 s per planetary year; rich three-body cadence)
-const STEP_SEC = 1.0;       // 1.0 Hz smooth Catmull-Rom + 60fps CSS interpolation (18 simulated days/step)
+const DAYS_PER_SEC = 18;    // 18 simulated days / real-second (~20 s per planetary year)
+const STEP_SEC = 1.0;       // 1.0 Hz sampled spline keyframes interpolated smoothly by CSS @keyframes
 const MIN_SEG_SEC = 75;     // Minimum 75 s before cutting on a natural dark civilization-rebirth seam
-const MAX_SEG_SEC = 180;    // Maximum 180 s (3.0 min = ~9 simulated years) continuous segment (~450 KiB <= 512 KiB)
+const MAX_SEG_SEC = 180;    // Maximum 180 s continuous segment (<= 512 KiB)
 
 function file(rel) { return path.join(PLUGIN_ROOT, rel); }
 function stat(rel) { return fs.lstatSync(file(rel), { throwIfNoEntry: false }); }
@@ -75,10 +77,38 @@ function atomicWritePlugin(rel, data) {
   atomicWriteAbs(file(rel), data, STAGING_DIR);
 }
 
+function cloneEpoch(e) {
+  return e ? structuredClone(e) : null;
+}
+
+function makeTimelineEntry(e, sampleFrame, elapsedSec) {
+  const day = e.endDay || (Math.floor(e.s.t) + 1);
+  return {
+    elapsedSec: Number(elapsedSec.toFixed(2)),
+    currentSystemSeed: e.seed,
+    civilizationNumber: e.number,
+    pastCivilizationsCount: Number(e.endedCount) || 0,
+    recentRecordsCount: Array.isArray(e.records) ? e.records.length : 0,
+    era: e.era,
+    civilizationState: e.bioState,
+    observationDay: day,
+    observationYears: Number((day / 365.25).toFixed(2)),
+    temperatureC: Number(e.tempC.toFixed(1)),
+    irradianceRatioFe: Number(e.s.flux.toFixed(3)),
+    causeOfEnd: e.cause || null,
+    longestLivedRecord: e.best ? structuredClone(e.best) : null,
+    heading: (sampleFrame.heading || '').replace(/\s+/g, ' ').trim(),
+    caption: sampleFrame.caption || '',
+  };
+}
+
 const engine = {
   galaxySeed: null,
   sky: null,
-  sim: null,
+  sim: null,                // Simulation state (end of published live segment, or exact frozen state when paused)
+  segStartEpoch: null,      // Exact physics state at t = 0 of the currently published live segment
+  segPublishedAtMs: 0,      // Wall-clock timestamp when the current segment was atomically published
+  timeline: [],             // Per-second playback metadata matching the currently published SVG
   slot: 'a',
   paused: false,
   tickCount: 0,
@@ -88,22 +118,50 @@ const engine = {
   lastError: null,
   lastHomeBytes: 0,
   lastChatBytes: 0,
-  lastHeading: '',
-  lastCaption: '',
   timer: null,
   startedAt: Date.now(),
 };
 
-function savePersistedState() {
+function currentElapsedSec() {
+  if (engine.paused || !engine.segPublishedAtMs || !engine.lastSegSec) return 0;
+  const dt = (Date.now() - engine.segPublishedAtMs) / 1000;
+  return Math.max(0, Math.min(engine.lastSegSec, dt));
+}
+
+// Reconstruct exact deterministic physics state corresponding to current playback time
+function reconstructPlaybackEpoch() {
+  if (!engine.sim) return null;
+  if (engine.paused || !engine.segStartEpoch || !engine.segPublishedAtMs) {
+    return cloneEpoch(engine.sim.e);
+  }
+  const steps = Math.max(0, Math.min(
+    Math.round(engine.lastSegSec / STEP_SEC),
+    Math.round(currentElapsedSec() / STEP_SEC)
+  ));
+  const replay = NoFixedSunEpoch.create(engine.galaxySeed, cloneEpoch(engine.segStartEpoch));
+  lens.sample(replay, replay.sample());
+  for (let i = 0; i < steps; i++) {
+    lens.sample(replay, replay.advance(DAYS_PER_SEC * STEP_SEC));
+  }
+  return cloneEpoch(replay.e);
+}
+
+function savePersistedState(opts = {}) {
   if (!engine.sim) return;
   try {
     fs.mkdirSync(PLUGIN_DATA, { recursive: true });
+    const exact = !!opts.exact;
+    const epochToSave = exact ? reconstructPlaybackEpoch() : (engine.paused ? cloneEpoch(engine.sim.e) : (engine.segStartEpoch ? cloneEpoch(engine.segStartEpoch) : cloneEpoch(engine.sim.e)));
     const payload = {
-      version: 2,
+      version: 3,
       galaxySeed: engine.galaxySeed,
       paused: engine.paused,
       slot: engine.slot,
-      epoch: engine.sim.e,
+      resumedExact: exact || engine.paused,
+      segPublishedAtMs: engine.paused ? 0 : engine.segPublishedAtMs,
+      segSec: engine.paused ? 0 : engine.lastSegSec,
+      epoch: epochToSave,
+      segEndEpoch: (!exact && !engine.paused) ? cloneEpoch(engine.sim.e) : null,
       savedAt: new Date().toISOString(),
     };
     atomicWriteAbs(STATE_FILE, JSON.stringify(payload));
@@ -114,12 +172,31 @@ function loadPersistedState() {
   try {
     if (!fs.existsSync(STATE_FILE)) return false;
     const saved = JSON.parse(fs.readFileSync(STATE_FILE, 'utf8'));
-    if (!saved || saved.version !== 2 || !saved.epoch || !saved.epoch.s) return false;
+    if (!saved || (saved.version !== 2 && saved.version !== 3) || !saved.epoch || !saved.epoch.s) return false;
     engine.galaxySeed = Number(saved.galaxySeed) >>> 0;
     engine.paused = !!saved.paused;
     engine.slot = saved.slot === 'b' ? 'b' : 'a';
     engine.sky = buildSky(engine.galaxySeed);
-    engine.sim = AfterEpoch.create(engine.galaxySeed, saved.epoch);
+
+    let startEpoch = saved.epoch;
+    if (saved.version === 3 && !saved.paused && !saved.resumedExact && saved.segPublishedAtMs > 0 && saved.segSec > 0) {
+      const elapsed = (Date.now() - saved.segPublishedAtMs) / 1000;
+      if (elapsed >= saved.segSec && saved.segEndEpoch && saved.segEndEpoch.s) {
+        startEpoch = saved.segEndEpoch;
+      } else if (elapsed > 0) {
+        const steps = Math.min(Math.round(saved.segSec / STEP_SEC), Math.round(elapsed / STEP_SEC));
+        const replay = NoFixedSunEpoch.create(engine.galaxySeed, cloneEpoch(saved.epoch));
+        lens.sample(replay, replay.sample());
+        for (let i = 0; i < steps; i++) lens.sample(replay, replay.advance(DAYS_PER_SEC * STEP_SEC));
+        startEpoch = replay.e;
+      }
+    }
+
+    engine.sim = NoFixedSunEpoch.create(engine.galaxySeed, startEpoch);
+    const snap = lens.sample(engine.sim, engine.sim.sample());
+    engine.segStartEpoch = cloneEpoch(engine.sim.e);
+    engine.segPublishedAtMs = 0;
+    engine.timeline = [makeTimelineEntry(engine.sim.e, snap, 0)];
     return true;
   } catch (_) {
     return false;
@@ -130,10 +207,14 @@ function initUniverse(seed) {
   const s = (seed === undefined ? randomBytes(4).readUInt32LE() : (Number(seed) >>> 0));
   engine.galaxySeed = s;
   engine.sky = buildSky(s);
-  engine.sim = AfterEpoch.create(s);
+  engine.sim = NoFixedSunEpoch.create(s);
+  const snap = lens.sample(engine.sim, engine.sim.sample());
+  engine.segStartEpoch = cloneEpoch(engine.sim.e);
+  engine.segPublishedAtMs = 0;
+  engine.timeline = [makeTimelineEntry(engine.sim.e, snap, 0)];
   engine.tickCount = 0;
   engine.lastError = null;
-  savePersistedState();
+  savePersistedState({ exact: true });
 }
 
 function clearTimer() {
@@ -152,6 +233,47 @@ function scheduleNext(delaySec) {
   if (engine.timer.unref) engine.timer.unref();
 }
 
+function publishPair(homeSvg, chatSvg) {
+  const hb = Buffer.byteLength(homeSvg, 'utf8');
+  const cb = Buffer.byteLength(chatSvg, 'utf8');
+  if (hb > 512 * 1024) throw Error('Home SVG exceeds 512 KiB: ' + hb);
+  if (cb > 512 * 1024) throw Error('Chat SVG exceeds 512 KiB: ' + cb);
+
+  const slot = engine.slot;
+  engine.slot = slot === 'a' ? 'b' : 'a';
+  const homeRel = ASSET_REL + '/live-home-' + slot + '.svg';
+  const chatRel = ASSET_REL + '/live-chat-' + slot + '.svg';
+
+  const themeObj = JSON.parse(fs.readFileSync(file(THEME_REL), 'utf8'));
+  themeObj.wallpapers = {
+    home: { src: homeRel, rendering: 'auto', opacity: 1 },
+    chat: { src: chatRel, rendering: 'auto', opacity: 1 },
+    chatColumn: CHAT_COL_WALL,
+  };
+
+  atomicWritePlugin(homeRel, homeSvg);
+  atomicWritePlugin(chatRel, chatSvg);
+  atomicWritePlugin(THEME_REL, JSON.stringify(themeObj, null, 2) + '\n');
+
+  engine.lastHomeBytes = hb;
+  engine.lastChatBytes = cb;
+  engine.lastTickIso = new Date().toISOString();
+}
+
+function publishFrozenSnapshot() {
+  verifyElsewhere();
+  const snap = lens.sample(engine.sim, engine.sim.sample());
+  const visibleSnap = { ...snap, scene: snap.scene > 0.08 ? snap.scene : 1 };
+  const { home: homeSvg, chat: chatSvg } = lens.render([visibleSnap, visibleSnap], 1, engine.sky, engine.galaxySeed);
+  publishPair(homeSvg, chatSvg);
+  engine.segStartEpoch = cloneEpoch(engine.sim.e);
+  engine.segPublishedAtMs = Date.now();
+  engine.lastSegSec = 0;
+  engine.lastCutReason = 'paused-static-snapshot';
+  engine.timeline = [makeTimelineEntry(engine.sim.e, visibleSnap, 0)];
+  engine.lastError = null;
+}
+
 function stepAndPublish() {
   if (engine.paused) return null;
   try {
@@ -161,59 +283,43 @@ function stepAndPublish() {
       if (engine.paused) return null;
     }
 
-    const seq = [lens.sample(engine.sim, engine.sim.sample())];
+    const segStart = cloneEpoch(engine.sim.e);
+    const firstFrame = lens.sample(engine.sim, engine.sim.sample());
+    const seq = [firstFrame];
+    const timeline = [makeTimelineEntry(engine.sim.e, firstFrame, 0)];
     const minSteps = Math.round(MIN_SEG_SEC / STEP_SEC);
     const maxSteps = Math.round(MAX_SEG_SEC / STEP_SEC);
     let cutReason = 'window-180s-dark-breath';
 
     for (let i = 1; i <= maxSteps; i++) {
       const s = engine.sim.advance(DAYS_PER_SEC * STEP_SEC);
-      seq.push(lens.sample(engine.sim, s));
+      const frame = lens.sample(engine.sim, s);
+      seq.push(frame);
+      timeline.push(makeTimelineEntry(engine.sim.e, frame, i * STEP_SEC));
       if (i >= minSteps && engine.sim.e.justReborn) {
         cutReason = 'dark-rebirth-seam';
         break;
       }
     }
 
-    // Display-only dark-sky breath at segment endpoints so Chromium's ~80 ms <img> decode
-    // always lands in pure #08090c darkness (zero bright-planet pop flash), leaving physics untouched.
+    // Display-only dark-sky breath at segment endpoints so Chromium's <img> decode
+    // lands in pure #08090c darkness, leaving physics untouched.
     seq[0] = { ...seq[0], scene: 0 };
     seq[seq.length - 1] = { ...seq[seq.length - 1], scene: 0 };
 
     const segSec = Number(((seq.length - 1) * STEP_SEC).toFixed(2));
     const { home: homeSvg, chat: chatSvg } = lens.render(seq, segSec, engine.sky, engine.galaxySeed);
 
-    const hb = Buffer.byteLength(homeSvg, 'utf8');
-    const cb = Buffer.byteLength(chatSvg, 'utf8');
-    if (hb > 512 * 1024) throw Error('Home SVG exceeds 512 KiB: ' + hb);
-    if (cb > 512 * 1024) throw Error('Chat SVG exceeds 512 KiB: ' + cb);
-
-    const slot = engine.slot;
-    engine.slot = slot === 'a' ? 'b' : 'a';
-    const homeRel = ASSET_REL + '/live-home-' + slot + '.svg';
-    const chatRel = ASSET_REL + '/live-chat-' + slot + '.svg';
-
-    const themeObj = JSON.parse(fs.readFileSync(file(THEME_REL), 'utf8'));
-    themeObj.wallpapers = {
-      home: { src: homeRel, rendering: 'auto', opacity: 1 },
-      chat: { src: chatRel, rendering: 'auto', opacity: 1 },
-      chatColumn: CHAT_COL_WALL,
-    };
-
-    atomicWritePlugin(homeRel, homeSvg);
-    atomicWritePlugin(chatRel, chatSvg);
-    atomicWritePlugin(THEME_REL, JSON.stringify(themeObj, null, 2) + '\n');
+    publishPair(homeSvg, chatSvg);
 
     engine.tickCount += 1;
-    engine.lastTickIso = new Date().toISOString();
+    engine.segStartEpoch = segStart;
+    engine.segPublishedAtMs = Date.now();
+    engine.timeline = timeline;
     engine.lastSegSec = segSec;
     engine.lastCutReason = cutReason;
-    engine.lastHomeBytes = hb;
-    engine.lastChatBytes = cb;
-    engine.lastHeading = seq[seq.length - 1].heading;
-    engine.lastCaption = seq[seq.length - 1].caption || seq[0].caption || '';
     engine.lastError = null;
-    savePersistedState();
+    savePersistedState({ exact: false });
     scheduleNext(segSec);
     return getStatus();
   } catch (e) {
@@ -223,28 +329,42 @@ function stepAndPublish() {
   }
 }
 
+function getPlaybackEntry() {
+  if (!engine.timeline.length) return null;
+  if (engine.paused || engine.timeline.length === 1) return engine.timeline[0];
+  const elapsed = currentElapsedSec();
+  const idx = Math.max(0, Math.min(engine.timeline.length - 1, Math.round(elapsed / STEP_SEC)));
+  return engine.timeline[idx];
+}
+
 function getStatus() {
+  const pb = getPlaybackEntry();
   const e = engine.sim ? engine.sim.e : null;
+  const elapsed = Number(currentElapsedSec().toFixed(1));
+  const fallbackDay = e ? (e.endDay || Math.floor(e.s.t) + 1) : 0;
   return {
     theme: 'No Fixed Sun（无定之日）',
     running: !engine.paused,
-    engineVersion: '2.4 (Dual-Camera Sightline · Multi-Sun & Regional Extinction)',
+    engineVersion: '2.5 (Dual-Camera Sightline · C2 Spline Gravity & Playback Sync)',
     galaxySeed: engine.galaxySeed,
-    currentSystemSeed: e ? e.seed : null,
-    civilizationNumber: e ? e.number : 0,
-    era: e ? e.era : null,
-    civilizationState: e ? e.bioState : null,
-    observationDay: e ? (e.endDay || Math.floor(e.s.t) + 1) : 0,
-    observationYears: e ? Number(((e.endDay || Math.floor(e.s.t) + 1) / 365.25).toFixed(2)) : 0,
-    temperatureC: e ? Number(e.tempC.toFixed(1)) : null,
-    irradianceRatioFe: e ? Number(e.s.flux.toFixed(3)) : null,
-    causeOfEnd: e ? (e.cause || null) : null,
-    longestLivedRecord: e ? e.best : null,
-    pastCivilizationsCount: e && Array.isArray(e.records) ? e.records.length : 0,
-    heading: engine.lastHeading.replace(/\s+/g, ' ').trim(),
-    caption: engine.lastCaption,
-    segmentsStreamed: engine.tickCount,
+    currentSystemSeed: pb ? pb.currentSystemSeed : (e ? e.seed : null),
+    civilizationNumber: pb ? pb.civilizationNumber : (e ? e.number : 0),
+    era: pb ? pb.era : (e ? e.era : null),
+    civilizationState: pb ? pb.civilizationState : (e ? e.bioState : null),
+    observationDay: pb ? pb.observationDay : fallbackDay,
+    observationYears: pb ? pb.observationYears : Number((fallbackDay / 365.25).toFixed(2)),
+    temperatureC: pb ? pb.temperatureC : (e ? Number(e.tempC.toFixed(1)) : null),
+    irradianceRatioFe: pb ? pb.irradianceRatioFe : (e ? Number(e.s.flux.toFixed(3)) : null),
+    causeOfEnd: pb ? pb.causeOfEnd : (e ? (e.cause || null) : null),
+    longestLivedRecord: pb ? pb.longestLivedRecord : (e ? e.best : null),
+    pastCivilizationsCount: pb ? pb.pastCivilizationsCount : (e ? (Number(e.endedCount) || 0) : 0),
+    recentRecordsCount: pb ? pb.recentRecordsCount : (e && Array.isArray(e.records) ? e.records.length : 0),
+    heading: pb ? pb.heading : '',
+    caption: pb ? pb.caption : '',
+    playbackSync: engine.paused ? 'frozen-static-snapshot' : 'wall-clock-estimate-from-publish',
+    playbackElapsedSec: elapsed,
     currentSegmentDurationSec: engine.lastSegSec,
+    segmentsStreamed: engine.tickCount,
     lastCutReason: engine.lastCutReason,
     activeSlot: engine.slot === 'a' ? 'b' : 'a',
     homeBytes: engine.lastHomeBytes,
@@ -260,14 +380,18 @@ function startLoop() {
     if (!engine.sim || !engine.sky) {
       if (!loadPersistedState()) initUniverse();
     }
-    if (!engine.paused) stepAndPublish();
+    if (engine.paused) {
+      try { publishFrozenSnapshot(); } catch (e) { engine.lastError = String(e && e.message ? e.message : e); }
+    } else {
+      stepAndPublish();
+    }
   }, 150);
 }
 
 const TOOLS = [
   {
     name: 'no_fixed_sun_status',
-    description: 'Inspect the live unscripted Yoshida-4 three-body simulation driving Elsewhere 04 · No Fixed Sun（无定之日）(civilization number, Three-Body Era, dehydration/rehydration state, temperature ℃, longevity record).',
+    description: 'Inspect the live unscripted Yoshida-4 three-body simulation driving Elsewhere 04 · No Fixed Sun（无定之日）. Reports playback-synchronized civilization number, total past civilizations, era, hydration state, temperature (℃), and longevity record (wall-clock estimated from segment publish time while running; exact when paused).',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
   },
   {
@@ -283,12 +407,12 @@ const TOOLS = [
   },
   {
     name: 'no_fixed_sun_pause',
-    description: 'Pause live No Fixed Sun simulation updates (persisted across restarts until resumed).',
+    description: 'Pause No Fixed Sun at the current playback moment: freezes both Home and Chat wallpapers to a zero-animation static SVG snapshot and persists that exact physical state across restarts until resumed.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
   },
   {
     name: 'no_fixed_sun_resume',
-    description: 'Resume live unscripted Yoshida-4 three-body simulation updates for No Fixed Sun.',
+    description: 'Resume live unscripted three-body simulation for No Fixed Sun from the exact physical moment where it was paused.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
   },
 ];
@@ -308,7 +432,7 @@ function handleRequest(req) {
       result: {
         protocolVersion: (params && params.protocolVersion) || '2024-11-05',
         capabilities: { tools: {} },
-        serverInfo: { name: 'elsewhere-no-fixed-sun', version: '2.4.0' },
+        serverInfo: { name: 'elsewhere-no-fixed-sun', version: '2.5.0' },
       },
     });
     return;
@@ -329,13 +453,22 @@ function handleRequest(req) {
       initUniverse(args.seed);
       payload = stepAndPublish() || getStatus();
     } else if (name === 'no_fixed_sun_pause') {
-      engine.paused = true;
       clearTimer();
-      savePersistedState();
+      if (engine.sim) {
+        const frozenEpoch = reconstructPlaybackEpoch();
+        engine.sim = NoFixedSunEpoch.create(engine.galaxySeed, frozenEpoch);
+      }
+      engine.paused = true;
+      try {
+        if (engine.sim && engine.sky) publishFrozenSnapshot();
+      } catch (e) {
+        engine.lastError = String(e && e.message ? e.message : e);
+      }
+      savePersistedState({ exact: true });
       payload = getStatus();
     } else if (name === 'no_fixed_sun_resume') {
       engine.paused = false;
-      savePersistedState();
+      savePersistedState({ exact: true });
       payload = stepAndPublish() || getStatus();
     } else {
       send({ jsonrpc: '2.0', id, error: { code: -32601, message: 'Unknown tool: ' + name } });
@@ -366,7 +499,7 @@ rl.on('line', line => {
 
 function shutdown() {
   clearTimer();
-  savePersistedState();
+  savePersistedState({ exact: true });
   process.exit(0);
 }
 rl.on('close', shutdown);

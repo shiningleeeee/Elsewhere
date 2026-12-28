@@ -1,148 +1,225 @@
 <div align="center">
 
-<img src="assets/logo.svg" alt="Elsewhere Logo" width="76" />
+<br />
+
+<img src="assets/logo.svg" alt="Elsewhere Logo" width="72" />
 
 # Elsewhere
 
 **Stay here. Be elsewhere.**
 *身在此处，心在别处。*
 
-A standalone [Antigravity](https://github.com/shiningleeeee/Elsewhere) UI theme plugin pairing monumental natural photography and a live Newtonian three-body simulation with quiet, WCAG AA–verified workspaces.
+<p>
+A collection of atmospheric themes for <a href="https://antigravity.google">Antigravity</a>, inspired by vast landscapes, distant worlds, and the quiet beauty of being small.
+</p>
 
-*Vast nature, small life, quiet workspace.*
+<p>
+<code>v1.7.1</code> &nbsp;·&nbsp; <a href="LICENSE">MIT License</a> &nbsp;·&nbsp; <a href="#installation">Installation</a> &nbsp;·&nbsp; <a href="#no-fixed-sun">Live Three-Body Simulation</a> &nbsp;·&nbsp; <a href="CHANGELOG.md">Changelog</a>
+</p>
+
+<br />
 
 </div>
 
 ---
 
-## Showcase
+## Theme Collection
 
-Each theme pairs dedicated **Home** and **Chat** compositions tailored to Antigravity's native vertical fade mask, sidebar hierarchy, and central reading column (`>= 4.5:1` WCAG AA contrast for body text and code).
+Every theme pairs dedicated **Home** and **Chat** compositions designed around Antigravity's native vertical fade mask, sidebar tone, and central reading column.
 
-### 01 · Silent Orbit（静默轨道）
-*Cosmos, glaciers, solitude, and exploration.*
+### 01 · Silent Orbit
+*静默轨道*
 
-| Dark (Home) | Light (Home) |
+> *Even in the silence of distant worlds, someone is still looking up.*
+
+Glacial rock, ringed horizon, and a lone figure in the snow—balanced between crisp polar-night blues in Dark mode and airy dawn mist in Light mode.
+
+| Home · Dark | Chat · Dark |
 | :---: | :---: |
-| <img src="assets/silent-orbit/home-dark.webp" alt="Silent Orbit Dark" width="420" /> | <img src="assets/silent-orbit/home-light.webp" alt="Silent Orbit Light" width="420" /> |
+| <img src="docs/previews/silent-orbit-home-dark.webp" alt="Silent Orbit Dark Home wallpaper preview" width="440" /> | <img src="docs/previews/silent-orbit-chat-dark.webp" alt="Silent Orbit Dark Chat wallpaper preview" width="440" /> |
 
-- **Light**: Dawn glacial mist (`#E5EBF2`), deep Nordic rock-blue ink (`#172C42`), glacier sapphire primary (`#214F74`), reserving warm vermilion solely for the lone mountaineer.
-- **Dark**: Polar-night marine blue (`#07121E`), observatory slate sidebar (`#0D1928`), moonlit ice-silver text (`#DFEAF7`), pale ice-blue primary (`#9AC8EF`).
-- **Modes**: Light & Dark (`assets/silent-orbit/{home,chat}-{light,dark}.webp`).
+<details>
+<summary>Light mode previews (Home &amp; Chat)</summary>
+<br />
+
+| Home · Light | Chat · Light |
+| :---: | :---: |
+| <img src="docs/previews/silent-orbit-home-light.webp" alt="Silent Orbit Light Home wallpaper preview" width="440" /> | <img src="docs/previews/silent-orbit-chat-light.webp" alt="Silent Orbit Light Chat wallpaper preview" width="440" /> |
+
+</details>
 
 ---
 
-### 02 · The Shape of Wind（风的形状）
-*You cannot see the wind, only what it touches. — Meadow, moonlight, mist, and freedom.*
+### 02 · The Shape of Wind
+*风的形状*
 
-| Dark (Home) | Light (Home) |
+> *You cannot see the wind, only what it touches.*
+
+Wide misty hills, moving grass, and a single white horse standing still on the ridge—translating into cool morning mist in Light mode and deep nocturnal slate in Dark mode.
+
+| Home · Light | Chat · Light |
 | :---: | :---: |
-| <img src="assets/the-shape-of-wind/home-dark.webp" alt="The Shape of Wind Dark" width="420" /> | <img src="assets/the-shape-of-wind/home-light.webp" alt="The Shape of Wind Light" width="420" /> |
+| <img src="docs/previews/the-shape-of-wind-home-light.webp" alt="The Shape of Wind Light Home wallpaper preview" width="440" /> | <img src="docs/previews/the-shape-of-wind-chat-light.webp" alt="The Shape of Wind Light Chat wallpaper preview" width="440" /> |
 
-- **Light**: Cool morning mist (`#E9F3F5`), misty teal-slate sidebar (`#DCEBEA`), crisp mist-white cards (`#F1F8FC`), deep slate-teal ink (`#203940`), fjord-teal primary (`#286573`).
-- **Dark**: Nocturnal mist-slate (`#0A171C`), lifted dark teal sidebar (`#102126`), sculpted dark mist cards (`#162D37`), silver-mist text (`#E1EDF1`), luminous mist-aqua primary (`#91CBD6`).
-- **Modes**: Light & Dark (`assets/the-shape-of-wind/{home,chat}-{light,dark}.webp`).
+<details>
+<summary>Dark mode previews (Home &amp; Chat)</summary>
+<br />
+
+| Home · Dark | Chat · Dark |
+| :---: | :---: |
+| <img src="docs/previews/the-shape-of-wind-home-dark.webp" alt="The Shape of Wind Dark Home wallpaper preview" width="440" /> | <img src="docs/previews/the-shape-of-wind-chat-dark.webp" alt="The Shape of Wind Dark Chat wallpaper preview" width="440" /> |
+
+</details>
 
 ---
 
-### 03 · The Sea Above Us（悬海）
-*Inverted ocean sky, wading salt flat, distant whale, silver fish, and a quiet lantern on the rocks.*
+### 03 · The Sea Above Us
+*悬海*
 
-| Dark (Home) | Light (Home) |
+> *Somewhere, the ocean learned to become the sky.*
+
+An inverted sea overhead, a shallow wading salt flat beneath, a distant whale, and a small lantern resting on the shore—paired with a soft feathered reading-column backing in Chat.
+
+| Home · Dark | Chat · Dark |
 | :---: | :---: |
-| <img src="assets/where-light-ends/home-dark.webp" alt="The Sea Above Us Dark" width="420" /> | <img src="assets/where-light-ends/home-light.webp" alt="The Sea Above Us Light" width="420" /> |
+| <img src="docs/previews/the-sea-above-us-home-dark.webp" alt="The Sea Above Us Dark Home wallpaper preview" width="440" /> | <img src="docs/previews/the-sea-above-us-chat-dark.webp" alt="The Sea Above Us Dark Chat wallpaper preview" width="440" /> |
 
-- **Light**: Salt-flat horizon blue (`#E2EFF7`), airy mist sidebar (`#D7E7F2`), porcelain-mist cards (`#F7FBFE`), deep abyssal ink (`#0C2034`), ocean-teal primary (`#075A72`).
-- **Dark**: Deep inverted-sea navy (`#091B32`), ocean-slate sidebar (`#0C2038`), sculpted deep marine cards (`#152E49`), crisp mist-white text (`#EDF6FF`), shallow-water cyan primary (`#8DDEEF`).
-- **Modes**: Light & Dark (`assets/where-light-ends/{home,chat}-{light,dark}.webp` + feathered `chat-column-{light,dark}.svg`).
+<details>
+<summary>Light mode previews (Home &amp; Chat)</summary>
+<br />
+
+| Home · Light | Chat · Light |
+| :---: | :---: |
+| <img src="docs/previews/the-sea-above-us-home-light.webp" alt="The Sea Above Us Light Home wallpaper preview" width="440" /> | <img src="docs/previews/the-sea-above-us-chat-light.webp" alt="The Sea Above Us Light Chat wallpaper preview" width="440" /> |
+
+</details>
 
 ---
 
-### 04 · No Fixed Sun（无定之日）
-*No fixed sun, no certain tomorrow. — Three chaotic suns, a drifting blue world, and civilizations rising and fading in real time (Dark-only).*
+<a id="no-fixed-sun"></a>
 
-| Chat · Low-Orbit Portside (Multi-Sun Sightline) | Home · Cosmic Observatory |
+### 04 · No Fixed Sun
+*无定之日* &nbsp;·&nbsp; *Dark mode only*
+
+> *Three suns. A fragile world. No promise of tomorrow.*
+
+A universe that keeps evolving while you work.
+Three stars move under their mutual gravity. A small blue planet drifts through uncertain seasons. Civilizations emerge, endure, and disappear.
+Every new universe begins with a different future.
+
+| Chat · Low-Orbit Portside (Live Capture) | Home · Cosmic Observatory (Live Capture) |
 | :---: | :---: |
-| <img src="docs/previews/no-fixed-sun-chat.webp" alt="No Fixed Sun Chat" width="420" /> | <img src="docs/previews/no-fixed-sun-home.webp" alt="No Fixed Sun Home" width="420" /> |
+| <img src="docs/previews/no-fixed-sun-chat-live.webp" alt="No Fixed Sun Chat animated capture showing the blue planet, multiple suns near the limb, and synchronized star chart" width="440" /> | <img src="docs/previews/no-fixed-sun-home-live.webp" alt="No Fixed Sun Home animated capture showing three gravitating stars, trails, and the planet above the fade mask" width="440" /> |
 
-- **Palette**: Deep obsidian space (`#08090C`), quiet slate sidebar (`#111319`), sculpted dark cards (`#1B1D24F5`), warm starlight ivory ink (`#EEEAE2`), champagne star-gold primary (`#EFD0A5`), pale sapphire code foreground (`#C7DCEF`).
-- **Automatic Unscripted Simulation (Zero External Dependencies)**:
-  - Runs automatically inside Antigravity via its built-in `agy-node` runtime (`mcp_config.json` → `elsewhere_no_fixed_sun`) — no terminal, no Node.js install, and no Python required.
-  - **Physics & Climate**: 4th-order symplectic integrator (`Yoshida 1990`) + Aarseth softening + Roche tidal disruption (`free.js`); real Stefan-Boltzmann surface temperature (`℃`) with Snowball-Earth ice-albedo feedback, authentic Three-Body Eras (`恒纪元` / `乱纪元` / `巨日·双日·三日凌空` / `飞星·双飞星·三飞星`), and `浸泡 / 脱水` survival dynamics (`epoch.js`).
-  - **One Universe, Two Scales**:
-    - **Home (`home.js`)**: Upper cosmic observatory (`8%–37%` height) framing all three suns, isolated per-civilization Catmull-Rom Bézier trails, and the living blue world above Antigravity's fade mask.
-    - **Chat (`pass.js` + `surface.js` + `compact-sky.cjs` + `chat-column-dark.svg`)**: Portside close-up of the blue planet with procedural clouds, cyan limb glow, climate heat/frost tinting, and **true 3D tangent-plane multi-sun projection** (tracking host star `γ` while projecting companion stars `α` and `β` from their real 3D directions so organic double/triple sunrises emerge unscripted). When a civilization falls, night-side city lights preserve their pre-extinction brightness and extinguish progressively across four latitude bands (`~4.6 s`) while the final radio echo `r = c(t - t₀)` expands from its anchored demise origin. Center reading column (`27%–73%`) stays pure deep space (`p01 >= 13.3:1`, `median 16.7:1`).
-  - **Anti-Flicker Streaming & Persistence**: Pure CSS `@keyframes` SVGs at `1920×1080` (`<= 512 KiB`, zero SMIL, native `prefers-reduced-motion: reduce`), evolving at `18` simulated days/sec in `75–180 s` continuous segments aligned to dark civilization-rebirth seams, persisting exact 3D state and civilization longevity records across restarts.
-  - **Built-in Chat MCP Controls**: Ask Antigravity to inspect or control the live universe anytime via `no_fixed_sun_status`, `no_fixed_sun_new_universe`, `no_fixed_sun_pause`, and `no_fixed_sun_resume`.
-- **Standalone 60fps Browser Preview**: Open [`bridge/no-fixed-sun/No-Fixed-Sun-Sightline.html`](bridge/no-fixed-sun/No-Fixed-Sun-Sightline.html) directly in any modern browser to explore multi-sun sunrises and regional blackouts interactively.
+<sub>*Real-engine 6.7× accelerated looping capture rendered from `v1.7.1` (Seed 19, 30 s simulated window). Static stills: [Chat](docs/previews/no-fixed-sun-chat.webp) · [Home](docs/previews/no-fixed-sun-home.webp). To explore interactively at 60 fps, clone the repository and open `bridge/no-fixed-sun/No-Fixed-Sun-Sightline.html` locally in your browser.*</sub>
+
+- **Unscripted three-body dynamics** — 4th-order symplectic Yoshida integration with compact-support W₂ cubic-spline close-range softening; seeds specify initial conditions only.
+- **A living planetary climate** — Multi-star inverse-square irradiance driving a simplified Stefan–Boltzmann temperature estimate (`℃`), ice-albedo shifts, and thermal inertia.
+- **Rising and falling civilizations** — Organic eras (`恒纪元` / `乱纪元` / `凌空` / `飞星`), dehydration/rehydration cycles, regional night-side blackouts on demise, and an anchored final radio echo.
+- **Two perspectives of the same universe** — **Home** watches the entire system from above Antigravity's fade mask; **Chat** steps up to a low-orbit port window beside the planet while projecting companion suns from their real 3D directions.
+- **Persistent simulation across sessions** — Runs automatically through Antigravity's bundled `agy-node` runtime with zero external dependencies, saving exact 3D state and civilization history between restarts.
 
 ---
 
 ## Installation
 
-Clone this repository directly into your Antigravity global plugins directory as `elsewhere`:
+Clone the repository into Antigravity's global plugins folder under the directory name `elsewhere`:
 
-### macOS / Linux
-
-```bash
-git clone https://github.com/shiningleeeee/Elsewhere.git ~/.gemini/config/plugins/elsewhere
-```
-
-### Windows (PowerShell)
-
+**Windows (PowerShell)**
 ```powershell
 git clone https://github.com/shiningleeeee/Elsewhere.git "$env:USERPROFILE\.gemini\config\plugins\elsewhere"
 ```
 
-### Apply a Theme
+**macOS / Linux**
+```bash
+git clone https://github.com/shiningleeeee/Elsewhere.git ~/.gemini/config/plugins/elsewhere
+```
 
-1. Open Antigravity → **Customizations / Plugins** → **Elsewhere** (restart or refresh once if the newly cloned folder hasn't been indexed yet).
-2. Ensure the plugin is **Enabled** (this also starts `No Fixed Sun`'s zero-dependency `agy-node` engine automatically).
+### Enable & Apply
+
+1. Open Antigravity and go to **Customizations / Plugins → Elsewhere** (if the newly cloned folder does not appear yet, refresh or restart Antigravity once).
+2. Make sure **Elsewhere** is **Enabled** (this also starts `No Fixed Sun`'s built-in `agy-node` engine automatically).
 3. Under **Themes**, click **Apply** on **Silent Orbit**, **The Shape of Wind**, **The Sea Above Us**, or **No Fixed Sun**.
-4. Switch presets or revert to `Default` anytime under **Settings → Appearance → Preset**. Paired Light/Dark themes follow your app appearance mode automatically (**No Fixed Sun** is Dark-only).
+4. Switch themes or return to `Default` anytime in **Settings → Appearance → Preset**.
+   - **Silent Orbit**, **The Shape of Wind**, and **The Sea Above Us** follow Antigravity's Light / Dark mode automatically.
+   - **No Fixed Sun** supports **Dark mode only**.
 
 ### Updating
 
-Because `No Fixed Sun`'s live engine updates `themes/no-fixed-sun-dark.json` at runtime to swap active SVG slots, reset that single file before pulling updates:
+While **No Fixed Sun** is active, its background engine updates `wallpapers.home.src` and `wallpapers.chat.src` inside `themes/no-fixed-sun-dark.json` to swap live SVG slots. To pull updates safely without losing any custom palette edits you may have made:
 
-```bash
-cd ~/.gemini/config/plugins/elsewhere
-git checkout -- themes/no-fixed-sun-dark.json
-git pull
-```
+<details>
+<summary>Safe update steps (Windows &amp; macOS / Linux)</summary>
+<br />
 
----
+1. Pause **No Fixed Sun** (ask Antigravity to run `no_fixed_sun_pause`) or quit Antigravity so the engine is not writing files during the update.
+2. Inspect local changes in the plugin folder and check whether only `wallpapers.{home,chat}.src` in `themes/no-fixed-sun-dark.json` changed:
 
-## Repository Layout
+   **Windows (PowerShell)**
+   ```powershell
+   Set-Location "$env:USERPROFILE\.gemini\config\plugins\elsewhere"
+   git status -sb
+   git diff themes/no-fixed-sun-dark.json
+   ```
 
-```text
-elsewhere/
-├── plugin.json                      # Antigravity plugin manifest (v1.7.0)
-├── mcp_config.json                  # Launches No Fixed Sun via built-in agy-node
-├── LICENSE                          # MIT License
-├── README.md
-├── docs/
-│   └── previews/                    # README previews for No Fixed Sun
-├── assets/
-│   ├── logo.svg
-│   ├── silent-orbit/                # 4K WebP Home & Chat (Light + Dark)
-│   ├── the-shape-of-wind/           # 4K WebP Home & Chat (Light + Dark)
-│   ├── where-light-ends/            # 4K WebP Home & Chat + feathered chat-column SVGs
-│   └── no-fixed-sun/                # Cold-boot v2.4 SVGs + chat-column-dark.svg
-├── bridge/
-│   └── no-fixed-sun/                # Yoshida-4 physics core, dual-camera renderer, MCP server & HTML companions
-└── themes/
-    ├── silent-orbit-light.json
-    ├── silent-orbit-dark.json
-    ├── the-shape-of-wind-light.json
-    ├── the-shape-of-wind-dark.json
-    ├── where-light-ends-light.json
-    ├── where-light-ends-dark.json
-    └── no-fixed-sun-dark.json
-```
+   **macOS / Linux**
+   ```bash
+   cd ~/.gemini/config/plugins/elsewhere
+   git status -sb
+   git diff themes/no-fixed-sun-dark.json
+   ```
+
+3. If you also customized `seeds` or `syntax`, back up your changes first (`git stash push -m "custom-palette"`). If only the runtime `live-*.svg` wallpaper paths changed, restore that file cleanly (`git checkout -- themes/no-fixed-sun-dark.json`).
+4. Fast-forward update:
+   ```bash
+   git pull --ff-only
+   ```
+5. Reapply any stashed custom palette (`git stash pop`), then reopen Antigravity or resume **No Fixed Sun** (`no_fixed_sun_resume`).
+
+</details>
 
 ---
 
-## License
+## Live Simulation Controls
 
-[MIT](LICENSE) © 2026 [Xiang Li](https://github.com/shiningleeeee)
+`mcp_config.json` registers `mcpServers.no_fixed_sun` (exposed inside Antigravity as `elsewhere_no_fixed_sun`), giving you four chat-accessible tools:
+
+| Tool | Behavior & Notes |
+| :--- | :--- |
+| `no_fixed_sun_status` | Reports the current civilization number, total past civilizations, era, hydration state, temperature (`℃`), irradiance (`F / F⊕`), and all-time longevity record. While running, values are wall-clock synchronized to the active segment (~±1–2 s host decode tolerance); exact when paused. |
+| `no_fixed_sun_new_universe` | Starts a fresh three-star universe from Civilization `01` with a new random seed (or an optional 32-bit unsigned `seed`). |
+| `no_fixed_sun_pause` | Freezes both **Home** and **Chat** wallpapers to zero-animation static SVG snapshots at the current playback moment and persists that exact state across restarts. |
+| `no_fixed_sun_resume` | Resumes live streaming from the exact physical moment where the simulation was paused. |
+
+You can invoke these naturally in Antigravity chat, for example:
+- *"Check the current status of No Fixed Sun."*
+- *"Pause No Fixed Sun right here."*
+- *"Start a new No Fixed Sun universe."*
+
+---
+
+## Technical Notes
+
+<details>
+<summary>Architecture, physics, and known limitations</summary>
+<br />
+
+- **Zero external dependencies**: Static themes use `3840×2160` WebP assets (`<= 1.74 MiB`, well within Antigravity's `4 MiB` limit). `No Fixed Sun` streams `1920×1080` pure CSS `@keyframes` SVGs (`<= 512 KiB`, zero SMIL, native `prefers-reduced-motion: reduce`) using Antigravity's built-in `agy-node` runtime.
+- **Physics & numerical checks**: `bridge/no-fixed-sun/free.js` integrates three gravitating stars and a massless test planet using Yoshida (1990) 4th-order composition with compact-support Hernquist–Katz / Springel W₂ softening (`h_s = 0.040 AU` star–star, `0.030 AU` planet–star). Across 24 random seeds (3,240 simulated days each), median relative 3-star energy drift is `2.6 × 10⁻⁷` (max `1.9 × 10⁻⁶`).
+- **Climate model scope**: Surface temperature (`℃`) uses a simplified gray-body Stefan–Boltzmann equilibrium with an Earth-like `+33 K` greenhouse offset, a linear ice-albedo ramp below `0 ℃`, and a 14-day thermal lag—intended for atmospheric storytelling rather than a 3D climate simulation.
+- **Playback & host trade-offs**: Antigravity renders SVG wallpapers in secure `<img>` mode without exposing a live frame clock or cross-fading swaps. Segments run `75–180 s` with brief dark-sky endpoint transitions aligned to civilization-rebirth seams when available; actual frame pacing and scroll smoothness depend on host hardware and OS scaling.
+
+For full implementation details, formulas, and architecture trade-offs, see:
+- [`docs/architecture.md`](docs/architecture.md) — Plugin layout, Antigravity host constraints, and runtime Git-tree trade-offs.
+- [`docs/no-fixed-sun.md`](docs/no-fixed-sun.md) — Softening kernel math, climate approximation, dual-camera projection, and playback sync.
+- [`CHANGELOG.md`](CHANGELOG.md) — Version history and upgrade notes.
+
+</details>
+
+---
+
+## License & Credits
+
+- **License**: Released under the [MIT License](LICENSE) © 2026 [Xiang Li](https://github.com/shiningleeeee).
+- **Visual Assets**: The 4K static atmospheric wallpapers for **Silent Orbit**, **The Shape of Wind**, and **The Sea Above Us** are bespoke generative/digital landscape artworks curated and composed for Elsewhere; **No Fixed Sun** visuals and procedural starfields are rendered directly from the repository's SVG/JS engine.
+- **Scientific & Literary Inspiration**: Symplectic 4th-order integration follows Yoshida (1990); compact-support cubic-spline gravitational softening follows Hernquist & Katz (1989) and Springel (2005); the era taxonomy (`恒纪元` / `乱纪元` / `脱水` / `浸泡` / `三日凌空` / `三飞星`) pays homage to Liu Cixin's *The Three-Body Problem*.

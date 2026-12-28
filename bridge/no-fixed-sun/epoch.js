@@ -1,13 +1,12 @@
-// Afterlight · Three-Body Climate, Era Taxonomy & Civilization Chronicle Engine
-// Features:
-// - Stefan-Boltzmann surface temperature (°C) with Snowball-Earth ice-albedo runaway feedback
-// - Authentic Three-Body astronomical eras: 恒纪元 / 乱纪元 / 巨日凌空 / 双日凌空 / 三日凌空 / 飞星 / 双飞星 / 三飞星
-// - Civilization dehydration / rehydration resilience (浸泡 / 脱水) + Roche tidal disruption (大撕裂)
-// - Slow 3D camera parallax orbit with perspective z-depth scaling
-// - Persistent civilization longevity chronicle & leaderboard across unbounded free evolution
+// No Fixed Sun · Three-Body Climate, Era Taxonomy & Civilization Chronicle Engine
+// Separates:
+// - Physical orbital kinematics & multi-star inverse-square irradiance (free.js)
+// - Simplified radiative-balance climate estimate: gray-body Stefan-Boltzmann temperature (℃)
+//   with a +33 K Earth-like greenhouse offset, linear ice-albedo ramp below 0℃, and 14-day thermal lag
+// - Stylized Three-Body era taxonomy & civilization resilience (浸泡 / 脱水, unbounded longevity chronicle)
 (function (root) {
   'use strict';
-  const phys = root.AfterPhysics;
+  const phys = root.NoFixedSunPhysics;
   const { cos, sin, PI, sqrt, exp, max, min, hypot, abs } = Math;
 
   const SIGMA = 5.670374419e-8;
@@ -27,8 +26,8 @@
     return (n ^ (n >>> 15)) >>> 0;
   }
 
-  // Real Stefan-Boltzmann planetary surface temperature (°C) with ice-albedo feedback
-  // Includes Earth-like ~33 K greenhouse offset so F = 1.0 yields ~+15°C.
+  // Simplified gray-body Stefan-Boltzmann equilibrium temperature (℃) with ice-albedo ramp.
+  // Adds an Earth-like +33 K greenhouse offset so F = 1.0 F_e yields ~+14.6℃; not a full 3D GCM.
   function equilibriumTempC(flux) {
     const fW = max(0, flux) * SOLAR_CONST;
     if (fW <= 1e-6) return -270;
@@ -43,12 +42,13 @@
     return max(-270, min(1600, eqK - 273.15));
   }
 
-  function init(seed, number, records = [], best = null) {
+  function init(seed, number, records = [], best = null, endedCount = 0) {
     const s = phys.create(seed);
     const t0C = equilibriumTempC(s.flux);
     return {
       s,
       number,
+      endedCount: max(0, Number(endedCount) || 0),
       records: Array.isArray(records) ? records.slice(-12) : [],
       best: best || null,
       age: 0,
@@ -146,6 +146,7 @@
     e.origin = e.q[3].slice();
     e.after = 0;
     const rec = { number: e.number, days: e.endDay, cause, seed: e.seed };
+    e.endedCount = (Number(e.endedCount) || 0) + 1;
     e.records.push(rec);
     if (e.records.length > 12) e.records.shift();
     if (!e.best || rec.days > e.best.days) e.best = rec;
@@ -356,6 +357,10 @@
       e = Object.assign({}, saved);
       if (e.near === null || e.near === undefined) e.near = Infinity;
       if (!Array.isArray(e.records)) e.records = [];
+      if (typeof e.endedCount !== 'number' || !Number.isFinite(e.endedCount)) {
+        // Migrate legacy saves where only the trailing 12 records were stored
+        e.endedCount = max(e.records.length, (Number(e.number) || 1) - (e.cause ? 0 : 1));
+      }
       if (typeof e.camAngle !== 'number') e.camAngle = 0;
       if (typeof e.tempC !== 'number') e.tempC = equilibriumTempC(e.s.flux);
       if (!e.era) e.era = '恒纪元';
@@ -381,7 +386,7 @@
           buffer -= D;
           tick(e);
           if (e.after >= 160) {
-            e = init(hash(e.seed), e.number + 1, e.records, e.best);
+            e = init(hash(e.seed), e.number + 1, e.records, e.best, e.endedCount);
             reborn = true;
             view(e, 0);
           }
@@ -392,5 +397,5 @@
     };
   }
 
-  root.AfterEpoch = { create, equilibriumTempC };
+  root.NoFixedSunEpoch = { create, equilibriumTempC };
 })(globalThis);

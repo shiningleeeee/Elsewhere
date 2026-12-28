@@ -1,12 +1,17 @@
-// Afterlight · 4th-Order Symplectic (Yoshida 1990) 3D Newtonian Integrator
-// Units: AU, solar masses, days. Aarseth close-range softening prevents numerical singularities
-// while physical stellar radii & planetary Roche limit remain exact.
+// No Fixed Sun · 4th-Order Symplectic (Yoshida 1990) 3D Newtonian Integrator
+// Units: AU, solar masses, days.
+// Compact-support cubic-spline softening (Hernquist & Katz 1989; Springel 2005) guarantees
+// exact 1/r^2 Newtonian gravity outside the softening radius (r >= h_s) and C^2-smooth,
+// monotonically bounded acceleration inside (r < h_s) with an exact matching potential.
 // The seed specifies initial conditions only — no scripted tracks or loops.
 (function (root) {
   'use strict';
   const G = 0.0002959122082855911; // AU^3 / (M_sun * day^2)
   const RSUN = 0.00465047;
   const REARTH = 0.0000426352;
+  const ROCHE_LIMIT = 0.032; // Scaled artistic/astrophysical planetary tidal disruption threshold (AU)
+  const SOFT_STAR = 0.040;   // Compact-support softening radius for star-star pairs (AU; eps_Plummer ~ 0.0143 AU)
+  const SOFT_PLANET = 0.030; // Compact-support softening radius for planet-star pairs (AU; strictly inside ROCHE_LIMIT)
   const { sin, cos, sqrt, PI, min, max } = Math;
 
   // Yoshida (1990) 4th-order symplectic coefficients
@@ -18,6 +23,31 @@
   const work = new WeakMap();
   const vec = () => [0, 0, 0];
   const array = () => [vec(), vec(), vec(), vec()];
+
+  // Compact-support Monaghan-Lattanzio / Hernquist-Katz (1989) / Springel (2005) W2 spline kernel.
+  // Returns { invR3, phi } such that F_ij = G m_i m_j * invR3 * (r_j - r_i) and U_ij = G m_i m_j * phi.
+  // Properties:
+  //   - Exact Newtonian (invR3 = 1/r^3, phi = -1/r) for all r >= h
+  //   - C^1 continuous invR3 (C^2 continuous force, C^3 continuous potential) across u = 0.5 and u = 1.0
+  //   - 0 <= F_soft / F_Newton <= 1 monotonically everywhere (non-negative spherical mass kernel)
+  //   - Finite at r = 0: invR3(0) = 32 / (3 h^3), phi(0) = -14 / (5 h)
+  function softKernel(r, h) {
+    if (r >= h) {
+      return { invR3: 1 / (r * r * r), phi: -1 / r };
+    }
+    const u = r / h;
+    const u2 = u * u;
+    const u3 = u2 * u;
+    const h3 = h * h * h;
+    if (u < 0.5) {
+      const g = (32 / 3) - 38.4 * u2 + 32 * u3;
+      const w = (16 / 3) * u2 - 9.6 * u2 * u2 + 6.4 * u2 * u3 - 2.8;
+      return { invR3: g / h3, phi: w / h };
+    }
+    const g = (64 / 3) - 48 * u + 38.4 * u2 - (32 / 3) * u3 - 1 / (15 * u3);
+    const w = (32 / 3) * u2 - 16 * u3 + 9.6 * u2 * u2 - (32 / 15) * u2 * u3 - 3.2 + 1 / (15 * u);
+    return { invR3: g / h3, phi: w / h };
+  }
 
   function create(seed) {
     if (seed === undefined) {
@@ -55,7 +85,7 @@
     const p = array(), v = array();
 
     // Hierarchical inner binary + incoming host star + massless terrestrial planet
-    // Initial encounter separation tuned so gravitational dances unfold within ~30-90 s while preserving rare long-lived eras
+    // Initial encounter separation tuned so gravitational dances unfold organically while preserving long-lived eras
     const d = between(3.4, 5.8);
     const sep = between(1.25, 2.35);
     const rp = sqrt(lum[2]) * between(0.92, 1.15);
@@ -86,11 +116,11 @@
     };
     const a0 = array();
     work.set(state, a0);
-    force(state, a0);
+    force(state, a0, true);
     return state;
   }
 
-  function force(s, A) {
+  function force(s, A, detectCollision = true) {
     const { p, mass, lum, radius } = s;
     let flux = 0;
     for (let i = 0; i < 4; i++) { A[i][0] = 0; A[i][1] = 0; A[i][2] = 0; }
@@ -99,33 +129,24 @@
       for (let j = i + 1; j < 4; j++) {
         const x = p[j][0] - p[i][0], y = p[j][1] - p[i][1], z = p[j][2] - p[i][2];
         const qRaw = x * x + y * y + z * z;
-        const dist = sqrt(max(qRaw, 1e-14));
+        const dist = sqrt(max(qRaw, 1e-18));
         const limit = radius[i] + radius[j];
 
-        // Roche tidal disruption limit for planet (scaled astrophysical threshold ~0.032 AU)
-        if (j === 3 && dist <= 0.032 && !s.collision) {
-          s.collision = 'roche';
-          s.collisionPair = [i, 3];
-          s.rocheStar = i;
-        } else if (dist <= limit && !s.collision) {
-          s.collision = j === 3 ? 'planet' : 'stars';
-          s.collisionPair = [i, j];
+        // Evaluate physical contact & Roche tidal disruption at completed physical steps only
+        // (avoids false positives during Yoshida's negative intermediate substep W0 < 0).
+        if (detectCollision && !s.collision) {
+          if (dist <= limit) {
+            s.collision = j === 3 ? 'planet' : 'stars';
+            s.collisionPair = [i, j];
+          } else if (j === 3 && dist <= ROCHE_LIMIT) {
+            s.collision = 'roche';
+            s.collisionPair = [i, 3];
+            s.rocheStar = i;
+          }
         }
 
-        // Aarseth piecewise softening inside ultra-close approaches (r < 2.2 * ras)
-        const ras = j === 3 ? 0.024 : 0.045;
-        const kSoft = 2.4;
-        let invR3;
-        if (dist <= ras) {
-          invR3 = 1 / (ras * ras * ras);
-        } else if (dist < kSoft * ras) {
-          const beta = 3 / (kSoft - 1);
-          const alpha = 1 - beta;
-          const factor = alpha + beta * (dist / ras);
-          invR3 = factor / (dist * dist * dist);
-        } else {
-          invR3 = 1 / (dist * dist * dist);
-        }
+        const hs = j === 3 ? SOFT_PLANET : SOFT_STAR;
+        const invR3 = softKernel(dist, hs).invR3;
 
         const f = G * invR3;
         if (j < 3) {
@@ -141,6 +162,23 @@
     s.flux = flux;
   }
 
+  // Exact mechanical energy of the 3-star gravitational subsystem (consistent with softKernel)
+  function starEnergy(s) {
+    const { p, v, mass } = s;
+    let T = 0, U = 0;
+    for (let i = 0; i < 3; i++) {
+      T += 0.5 * mass[i] * (v[i][0] * v[i][0] + v[i][1] * v[i][1] + v[i][2] * v[i][2]);
+    }
+    for (let i = 0; i < 3; i++) {
+      for (let j = i + 1; j < 3; j++) {
+        const dx = p[j][0] - p[i][0], dy = p[j][1] - p[i][1], dz = p[j][2] - p[i][2];
+        const dist = sqrt(max(dx * dx + dy * dy + dz * dz, 1e-18));
+        U += G * mass[i] * mass[j] * softKernel(dist, SOFT_STAR).phi;
+      }
+    }
+    return T + U;
+  }
+
   function safeStep(s) {
     const { p, v, mass } = s;
     let limit = 1.2;
@@ -148,7 +186,8 @@
       for (let j = i + 1; j < 4; j++) {
         const x = p[j][0] - p[i][0], y = p[j][1] - p[i][1], z = p[j][2] - p[i][2];
         const dx = v[j][0] - v[i][0], dy = v[j][1] - v[i][1], dz = v[j][2] - v[i][2];
-        const q = max(x * x + y * y + z * z, 1e-6);
+        const hs = j === 3 ? SOFT_PLANET : SOFT_STAR;
+        const q = max(x * x + y * y + z * z, (0.25 * hs) * (0.25 * hs));
         const w = dx * dx + dy * dy + dz * dz;
         const mu = G * (mass[i] + (j === 3 ? 0 : mass[j]));
         limit = min(limit, 0.00025 * q * sqrt(q) / mu, 0.00032 * q / (w + 1e-30));
@@ -177,7 +216,7 @@
           p[i][1] += ch * v[i][1];
           p[i][2] += ch * v[i][2];
         }
-        force(s, A);
+        force(s, A, false);
         const dh = D[st] * h;
         for (let i = 0; i < 4; i++) {
           v[i][0] += dh * A[i][0];
@@ -191,11 +230,14 @@
         p[i][1] += ch3 * v[i][1];
         p[i][2] += ch3 * v[i][2];
       }
-      force(s, A);
+      force(s, A, true);
       s.t += h;
     }
     return s;
   }
 
-  root.AfterPhysics = Object.freeze({ create, step, G });
+  root.NoFixedSunPhysics = Object.freeze({
+    create, step, softKernel, starEnergy,
+    G, ROCHE_LIMIT, SOFT_STAR, SOFT_PLANET
+  });
 })(globalThis);

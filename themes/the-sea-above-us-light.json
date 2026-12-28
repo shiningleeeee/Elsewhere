@@ -1,5 +1,5 @@
 {
-  "id": "where-light-ends-light",
+  "id": "the-sea-above-us-light",
   "label": "The Sea Above Us",
   "mode": "light",
   "seeds": {
@@ -44,17 +44,17 @@
   },
   "wallpapers": {
     "home": {
-      "src": "assets/where-light-ends/home-light.webp",
+      "src": "assets/the-sea-above-us/home-light.webp",
       "rendering": "auto",
       "opacity": 1
     },
     "chat": {
-      "src": "assets/where-light-ends/chat-light.webp",
+      "src": "assets/the-sea-above-us/chat-light.webp",
       "rendering": "auto",
       "opacity": 1
     },
     "chatColumn": {
-      "src": "assets/where-light-ends/chat-column-light.svg",
+      "src": "assets/the-sea-above-us/chat-column-light.svg",
       "rendering": "auto",
       "opacity": 1
     }

@@ -7,7 +7,7 @@ const lens = require('./lens.cjs');
 const sky = require('./sky-png.cjs');
 
 module.exports = function make(seed) {
-  const state = AfterEpoch.create(seed);
+  const state = NoFixedSunEpoch.create(seed);
   const background = sky(seed);
   return function next(seconds = 180) {
     if (!(seconds > 0 && seconds <= 240)) throw Error('Invalid segment length');

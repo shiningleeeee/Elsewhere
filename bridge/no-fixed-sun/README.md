@@ -1,19 +1,27 @@
-# No Fixed Sun（无定之日）· Dual-Camera Live Free-Simulation Engine
+# No Fixed Sun（无定之日）· Live Simulation Engine (`v2.5`)
 
-> *No fixed sun, no certain tomorrow.*
+> *Three suns. A fragile world. No promise of tomorrow.*
 
-## Automatic Operation (Default inside Antigravity)
+## Automatic Operation inside Antigravity
 
-When **Elsewhere** is enabled, Antigravity automatically launches `mcp_server.cjs` via its built-in `agy-node` runtime (`mcp_config.json`) — **no terminal window, no Node.js installation, and no Python required**.
+When **Elsewhere** is enabled, Antigravity launches `mcp_server.cjs` via its bundled `agy-node` runtime (`mcp_config.json` → `mcpServers.no_fixed_sun`, exposed at runtime as `elsewhere_no_fixed_sun`). No separate Node.js, Python, or terminal window is required.
 
-- **One Universe, Two Scales**:
-  - **Home (`home.js`)**: Upper cosmic observatory (`8%–37%` height) above Antigravity's fade mask, with lifted Milky Way dust fading naturally into deep void.
-  - **Chat (`pass.js` + `surface.js` + `compact-sky.cjs`)**: Portside close-up of the living blue planet (clouds, cyan limb atmosphere, climate heat/frost tint), true 3D tangent-plane projection of companion suns `α` and `β` alongside tracked host star `γ` (organic double/triple sunrises), progressive 4-band regional city-light extinction on demise (no flash-back), anchored final `r = c(t - t₀)` radio echo origin, pure dark reading space in the center, and a synchronized miniature three-body star chart on the lower right.
-- **Physics & Climate**: Yoshida (1990) 4th-order symplectic integrator + Aarseth softening + Roche tidal disruption; Stefan-Boltzmann planetary temperature (`℃`) with ice-albedo feedback, Three-Body Eras (`恒纪元` / `乱纪元` / `凌空` / `飞星`), and `浸泡 / 脱水` resilience.
-- **Anti-Flicker Streaming & Clean Trails**: Evolves at `18` simulated days/sec in **75–180 second** pure CSS `@keyframes` segments (`<= 512 KiB`, with 2-tier compact Milky Way fallback above `508,000 B`), isolating orbital trails cleanly per civilization (zero cross-civilization jump lines), snapping transitions onto dark civilization-rebirth seams (`scene = 0`, 95%+ natural dark cuts), and staging temp files in `$PLUGIN_DATA/.staging/`.
-- **Persistence**: Saves exact 3D orbital state and civilization longevity chronicle to `$PLUGIN_DATA/no-fixed-sun-universe.json` across restarts.
-- **Live Chat Controls (MCP)**: `no_fixed_sun_status`, `no_fixed_sun_new_universe`, `no_fixed_sun_pause`, `no_fixed_sun_resume`.
+- **Physics (`free.js`)**: 4th-order symplectic Yoshida (1990) integrator with compact-support Hernquist–Katz / Springel W₂ cubic-spline softening (`h_s = 0.040 AU` star–star, `0.030 AU` planet–star) and completed-step collision / Roche tidal disruption checks.
+- **Climate & Chronicle (`epoch.js`)**: Multi-star inverse-square irradiance, simplified gray-body Stefan–Boltzmann temperature estimate (`℃`) with ice-albedo ramp and 14-day thermal lag, Three-Body eras (`恒纪元` / `乱纪元` / `凌空` / `飞星`), `浸泡 / 脱水` resilience, and unbounded civilization count (`endedCount`) alongside trailing 12 records and all-time longest-lived record.
+- **Dual Cameras (`home.js`, `pass.js`, `paint.js`, `surface.js`, `compact-sky.cjs`, `lens.cjs`)**:
+  - **Home**: Upper cosmic observatory (`8%–37%` height) framed above Antigravity's vertical fade mask with isolated per-civilization Catmull–Rom Bézier trails.
+  - **Chat**: Low-orbit portside blue planet with 3D tangent-plane companion sun projection, 4-band regional city-light extinction on demise, anchored final radio echo, clear central reading space, and a synchronized lower-right miniature star chart.
+- **Playback Sync & Visual Pause (`mcp_server.cjs`)**: Streams `75–180 s` pure CSS `@keyframes` segments (`<= 512 KiB`) staged off-tree in `$PLUGIN_DATA/.staging/`, synchronizes `no_fixed_sun_status` to wall-clock playback elapsed time, freezes both wallpapers to zero-`@keyframes` static snapshots on `no_fixed_sun_pause`, and resumes from the exact physical moment on `no_fixed_sun_resume`.
 
-## Standalone 60fps Browser Companions
+## Standalone Local Browser Preview
 
-Open `No-Fixed-Sun-Sightline.html` (v2.4 multi-sun & regional blackout explorer), `No-Fixed-Sun-Views.html`, or `No-Fixed-Sun-Live.html` directly in any modern browser.
+Open `No-Fixed-Sun-Sightline.html` locally in any modern browser to explore both **Home** and **Chat** perspectives interactively at 60 fps.
+
+To rebuild or verify that `No-Fixed-Sun-Sightline.html` matches the canonical source modules verbatim:
+
+```bash
+node bridge/no-fixed-sun/build-preview.cjs
+node bridge/no-fixed-sun/build-preview.cjs --check
+```
+
+For full mathematical formulas, verification metrics, and known limitations, see [`docs/no-fixed-sun.md`](../../docs/no-fixed-sun.md).

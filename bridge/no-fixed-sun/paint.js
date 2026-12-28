@@ -1,5 +1,5 @@
 'use strict';
-// Afterlight v2 · Pure CSS @keyframes SVG Renderer (zero SMIL -> ~3x lower CPU in Chromium <img>)
+// No Fixed Sun · Pure CSS @keyframes SVG Renderer (zero SMIL -> low CPU in Chromium <img>)
 // Features:
 // - 1920x1080 crisp intrinsic sizing (no 4K software raster overhead, no full-screen mix-blend-mode saveLayer)
 // - Tapered, arc-length-locked 3D orbital trails for all 3 stars + living planet

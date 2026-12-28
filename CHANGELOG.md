@@ -2,6 +2,15 @@
 
 All notable changes to **Elsewhere** are documented in this file.
 
+## [1.7.2] - 2026-12-28
+
+### Fixed
+- **Hyperbolic Three-Body Dissolution Camera Stall (`epoch.js`)**: Detected genuine hyperbolic three-body disintegration when one star becomes gravitationally unbound from the remaining pair (`E_rel > 0`, receding past `26 AU` from both remaining stars, or extreme separation `> 45 AU`). Previously, a star carrying a habitable planet onto a permanent escape trajectory would drift thousands of AU away and zoom the observatory camera out until all bodies appeared frozen on screen. Escaped habitable systems are now recorded as rare survivor epochs (`脱离三体引力 · 驶入单星恒纪元`) before the observatory transitions cleanly to the next triple-star system.
+- **Standalone Preview Sync**: Rebuilt `bridge/no-fixed-sun/No-Fixed-Sun-Sightline.html` from canonical modules via `build-preview.cjs`.
+
+### Docs
+- Added zero-network release subscription guidance (**Watch → Custom → Releases**) and optional Antigravity CLI install command in `README.md`.
+
 ## [1.7.1] - 2026-12-28
 
 Quality & refinement release focusing on naming consistency, gravitational simulation accuracy, playback/pause synchronization, and documentation clarity.

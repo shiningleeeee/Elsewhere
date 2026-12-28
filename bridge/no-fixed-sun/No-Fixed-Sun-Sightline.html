@@ -634,8 +634,41 @@ globalThis.paintSpace = function paintSpace(canvas, seed) {
     const pair = min(gap(s.p[0], s.p[1]), gap(s.p[1], s.p[2]), gap(s.p[2], s.p[0]));
     e.near = wide;
 
-    // Escape distance detection (planet flung > 16 AU from all stars)
+    // Escape distance detection:
+    // 1) Planet flung > 16 AU from all stars (rogue frozen world)
     const allFar = d.every(x => x > 16);
+
+    // 2) Hyperbolic three-body system dissolution (one star permanently unbound & receding > 26 AU,
+    //    or extreme separation > 45 AU where the observatory camera would compress inner orbits to <1 px)
+    let dissolved = null;
+    if (!e.cause && !s.collision && !allFar) {
+      const m = s.mass, p = s.p, v = s.v;
+      const totalM = m[0] + m[1] + m[2];
+      for (let k = 0; k < 3; k++) {
+        const a = (k + 1) % 3, b = (k + 2) % 3;
+        // Star k is the isolated escapee only when separated from BOTH remaining stars
+        if (min(gap(p[k], p[a]), gap(p[k], p[b])) <= 26) continue;
+        const mab = m[a] + m[b];
+        const rx = p[k][0] - (m[a] * p[a][0] + m[b] * p[b][0]) / mab;
+        const ry = p[k][1] - (m[a] * p[a][1] + m[b] * p[b][1]) / mab;
+        const rz = p[k][2] - (m[a] * p[a][2] + m[b] * p[b][2]) / mab;
+        const dist = hypot(rx, ry, rz);
+        const vx = v[k][0] - (m[a] * v[a][0] + m[b] * v[b][0]) / mab;
+        const vy = v[k][1] - (m[a] * v[a][1] + m[b] * v[b][1]) / mab;
+        const vz = v[k][2] - (m[a] * v[a][2] + m[b] * v[b][2]) / mab;
+        const rdot = (rx * vx + ry * vy + rz * vz) / dist;
+        const relEnergy = 0.5 * (vx * vx + vy * vy + vz * vz) - phys.G * totalM / dist;
+        if ((rdot > 0 && relEnergy > 0) || dist > 45) {
+          const planetWithEscapee = d[k] < 6 && d[a] > 20 && d[b] > 20;
+          dissolved = planetWithEscapee
+            ? '脱离三体引力 · 驶入单星恒纪元'
+            : (dist > 45 && !(rdot > 0 && relEnergy > 0))
+              ? '恒星极远分离 · 转向下一三体星系'
+              : '第三颗恒星永久逃逸 · 退化为双星系统';
+          break;
+        }
+      }
+    }
 
     if (e.cause) {
       e.after += D;
@@ -653,6 +686,10 @@ globalThis.paintSpace = function paintSpace(canvas, seed) {
     }
     if (allFar) {
       end(e, '三飞星逃逸 · 永夜冰封，文明覆灭');
+      return;
+    }
+    if (dissolved) {
+      end(e, dissolved);
       return;
     }
 
@@ -742,8 +779,10 @@ globalThis.paintSpace = function paintSpace(canvas, seed) {
     let eqA = ease(age / 15) * (1 - ease((age - 50) / 20));
     let msgA = ease(age / 6) * (1 - ease((age - 58) / 20));
 
+    const escaped = deceased && (e.cause.startsWith('脱离三体') || e.cause.startsWith('第三颗恒星永久逃逸') || e.cause.startsWith('恒星极远分离'));
+
     if (deceased) {
-      text = A < 55 ? e.cause : A < 130 ? '最后一组信号仍在传播' : '';
+      text = A < 55 ? e.cause : A < 130 ? (escaped ? '观测站转向下一片星域' : '最后一组信号仍在传播') : '';
       math = 4;
       eqA = ease((A - 30) / 20) * (1 - ease((A - 95) / 20));
       msgA = A < 55
@@ -791,7 +830,7 @@ globalThis.paintSpace = function paintSpace(canvas, seed) {
     const years = (dayInt / 365.25).toFixed(1);
     M.ratio = 'F / Fₑ = ' + (f < 0.01 ? f.toExponential(1) : f.toFixed(2)) + '  ·  ' + tempStr;
 
-    const eraTag = deceased ? '文明终结' : (e.era + ' · ' + e.bioState);
+    const eraTag = deceased ? (escaped ? '三体解体' : '文明终结') : (e.era + ' · ' + e.bioState);
     M.heading = '第 ' + String(e.number).padStart(2, '0') + ' 号文明  ·  ' + eraTag + '  ·  ' + tempStr;
     M.headA = round(0.80 * (1 - ease((A - 68) / 24)), 3);
 

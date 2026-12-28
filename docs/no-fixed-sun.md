@@ -58,7 +58,7 @@ To keep the distinction between physics and artistic design explicit:
   - Surface temperature relaxes toward equilibrium exponentially with a 14-day thermal lag ($\tau = 14\ \mathrm{d}$).
 - **Artistic Civilization State Machine**:
   - Classifies astronomical eras (`恒纪元`, `乱纪元`, `巨日/双日/三日凌空`, `飞星/双飞星/三飞星`) and hydration state (`浸泡` within $[-45^\circ\mathrm{C}, +65^\circ\mathrm{C}]$, `脱水` outside).
-  - Extreme heat ($> 95^\circ\mathrm{C}$), deep freeze ($< -62^\circ\mathrm{C}$), escape ($> 16\ \mathrm{AU}$ from all stars), tidal disruption, or direct collision accumulate into civilization demise, followed after a 160-day epilogue by a fresh deterministic system seed (`hash(seed)`).
+  - Extreme heat ($> 95^\circ\mathrm{C}$), deep freeze ($< -62^\circ\mathrm{C}$), planetary escape ($> 16\ \mathrm{AU}$ from all stars), tidal disruption, or direct collision accumulate into civilization demise. Additionally, when a star hyperbolically escapes the remaining pair ($E_{\mathrm{rel}} > 0$, receding past $26\ \mathrm{AU}$, or extreme separation $> 45\ \mathrm{AU}$), the three-body system has dissolved—the observatory records the departure (e.g., `脱离三体引力 · 驶入单星恒纪元` if the planet escaped safely with its host star) and slews to the next triple-star system (`hash(seed)`) so the camera never freezes on distant separated pairs.
   - Maintains `number` (current civilization index), `endedCount` (unbounded total count of ended civilizations), `records` (trailing 12 ended records for bounded save size), and `best` (all-time longest-lived record).
 
 ---

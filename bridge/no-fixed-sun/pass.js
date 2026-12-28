@@ -12,6 +12,7 @@ function sample(sim,s){
  const e=sim.e;
  const o={...s,xyz:e.s.p.map(v=>v.slice()),lum:e.s.lum.slice(),clock:e.clock,number:e.number,tempC:e.tempC,seed:e.seed,flux:e.s.flux};
  // Persist a tiny visual snapshot only. No feedback into the integrator.
+ // Surviving departures keep live city lighting and never anchor an extinction radio echo.
  if(!s.deceased) e.portLight=s.blue>.5?1:.18;
  if(s.deceased&&!e.portEcho)e.portEcho=root.upperView.project(o)[3];
  o.lightBefore=e.portLight??.18;
@@ -66,7 +67,7 @@ function closeup(o){
 }
 function inset(o){
  const a=root.upperView.project(o),xy=a.map(([x,y])=>[X+(x-960)*.38,Y+(y-238)*.38].map(a=>num(a,1)).join(' '));
- const origin=o.originXY?moveEcho(o.originXY):xy[3];
+ const origin=(o.deceased&&o.originXY)?moveEcho(o.originXY):xy[3];
  const m={...o,point:xy[3],pulse:origin,rad:num(o.deceased?4+o.after*1.3:min(o.rad*.36,178)),burn:o.burn*.33};
  for(let i=0;i<3;i++){m['s'+i]=xy[i];m['r'+i]=num(.43+.29*sqrt(o.lum[i]))}
  return m;

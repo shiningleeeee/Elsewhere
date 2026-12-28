@@ -14,7 +14,7 @@ A collection of atmospheric themes for <a href="https://antigravity.google">Anti
 </p>
 
 <p>
-<code>v1.7.2</code> &nbsp;·&nbsp; <a href="LICENSE">MIT License</a> &nbsp;·&nbsp; <a href="#installation">Installation</a> &nbsp;·&nbsp; <a href="#no-fixed-sun">Live Three-Body Simulation</a> &nbsp;·&nbsp; <a href="CHANGELOG.md">Changelog</a>
+<code>v1.7.3</code> &nbsp;·&nbsp; <a href="LICENSE">MIT License</a> &nbsp;·&nbsp; <a href="#installation">Installation</a> &nbsp;·&nbsp; <a href="#no-fixed-sun">Live Three-Body Simulation</a> &nbsp;·&nbsp; <a href="CHANGELOG.md">Changelog</a>
 </p>
 
 <br />
@@ -195,10 +195,10 @@ While **No Fixed Sun** is active, its background engine updates `wallpapers.home
 
 | Tool | Behavior & Notes |
 | :--- | :--- |
-| `no_fixed_sun_status` | Reports the current civilization number, total past civilizations, era, hydration state, temperature (`℃`), irradiance (`F / F⊕`), and all-time longevity record. While running, values are wall-clock synchronized to the active segment (~±1–2 s host decode tolerance); exact when paused. |
+| `no_fixed_sun_status` | Reports the current civilization number, outcome (`active`, `extinct`, `escaped_alive`, `dissolved_binary`, `observation_ended`), separate counts for confirmed extinctions / survivors / transitions, era, hydration state, temperature (`℃`), irradiance (`F / F⊕`), and longest observed record. While running, values are wall-clock synchronized to the active segment (~±1–2 s host decode tolerance); exact when paused. |
 | `no_fixed_sun_new_universe` | Starts a fresh three-star universe from Civilization `01` with a new random seed (or an optional 32-bit unsigned `seed`). |
-| `no_fixed_sun_pause` | Freezes both **Home** and **Chat** wallpapers to zero-animation static SVG snapshots at the current playback moment and persists that exact state across restarts. |
-| `no_fixed_sun_resume` | Resumes live streaming from the exact physical moment where the simulation was paused. |
+| `no_fixed_sun_pause` | Idempotent pause: freezes both **Home** and **Chat** wallpapers to zero-animation static SVG snapshots at the current playback moment and persists that exact state across restarts (no-op if already paused). |
+| `no_fixed_sun_resume` | Idempotent resume: resumes live streaming from the exact paused moment (no-op if already running, preventing accidental time jumps). |
 
 You can invoke these naturally in Antigravity chat, for example:
 - *"Check the current status of No Fixed Sun."*

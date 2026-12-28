@@ -1,6 +1,6 @@
 # No Fixed Sun — Simulation, Climate & Rendering Reference
 
-This document details the numerical model, simplified climate approximation, dual-camera projection, playback synchronization, and known limitations of **No Fixed Sun（无定之日）** (Engine `v2.5`, shipped in Elsewhere `v1.7.1`).
+This document details the numerical model, simplified climate approximation, dual-camera projection, playback synchronization, and known limitations of **No Fixed Sun（无定之日）** (Engine `v2.6`, shipped in Elsewhere `v1.7.3`).
 
 ---
 
@@ -58,8 +58,9 @@ To keep the distinction between physics and artistic design explicit:
   - Surface temperature relaxes toward equilibrium exponentially with a 14-day thermal lag ($\tau = 14\ \mathrm{d}$).
 - **Artistic Civilization State Machine**:
   - Classifies astronomical eras (`恒纪元`, `乱纪元`, `巨日/双日/三日凌空`, `飞星/双飞星/三飞星`) and hydration state (`浸泡` within $[-45^\circ\mathrm{C}, +65^\circ\mathrm{C}]$, `脱水` outside).
-  - Extreme heat ($> 95^\circ\mathrm{C}$), deep freeze ($< -62^\circ\mathrm{C}$), planetary escape ($> 16\ \mathrm{AU}$ from all stars), tidal disruption, or direct collision accumulate into civilization demise. Additionally, when a star hyperbolically escapes the remaining pair ($E_{\mathrm{rel}} > 0$, receding past $26\ \mathrm{AU}$, or extreme separation $> 45\ \mathrm{AU}$), the three-body system has dissolved—the observatory records the departure (e.g., `脱离三体引力 · 驶入单星恒纪元` if the planet escaped safely with its host star) and slews to the next triple-star system (`hash(seed)`) so the camera never freezes on distant separated pairs.
-  - Maintains `number` (current civilization index), `endedCount` (unbounded total count of ended civilizations), `records` (trailing 12 ended records for bounded save size), and `best` (all-time longest-lived record).
+  - **Structured Outcomes** (`e.outcome`): Explicitly separates `'active'`, confirmed `'extinct'` (collision, Roche tidal disruption, sustained extreme heat $> 95^\circ\mathrm{C}$ or freeze $< -62^\circ\mathrm{C}$, or rogue planet flung $> 16\ \mathrm{AU}$ from all three stars), `'escaped_alive'` (sustained hyperbolic escape with a gravitationally bound living planet), `'dissolved_binary'` (sustained hyperbolic escape of a third star while the planet remains bound to the inner binary), and `'observation_ended'` (extreme bound excursion $> 120\ \mathrm{AU}$ sustained $> 1,800\ \mathrm{d}$, never labeled as physical escape or death).
+  - **Physical Escape Criteria (Approximation Notes)**: A star $k$ is classified as hyperbolically escaping only when it is separated from **both** remaining stars by $> 26\ \mathrm{AU}$, moving outward ($\dot{r} > 0$) with positive relative two-body energy ($E_{\mathrm{rel}} > 0$) against a genuinely bound, compact inner pair ($E_{\mathrm{pair}} < 0$, $d_{ab} < 0.35\,r$), sustained continuously for $30\ \mathrm{d}$ of hysteresis. Planetary co-escape (`escaped_alive`) additionally requires a negative planet–star two-body energy ($e_{pk} < 0$, $r_{pk} < 5\ \mathrm{AU}$, $a_{pk} < 6.5\ \mathrm{AU}$). Note that in chaotic three-body dynamics, finite-time two-body energy against the binary center of mass is a practical numerical criterion rather than a formal proof of escape to $t \to \infty$, though the $30\ \mathrm{d}$ hysteresis and small tidal ratio $(d_{ab}/r)^3 < 4.3\%$ make reversal extremely rare.
+  - **Chronicle Counters**: Separately maintains `number` (`observedCivilizationsCount`), `extinctCount`, `survivedCount`, `transitionCount`, `endedCount`, trailing 12 `records`, and `best` (`longestObservedRecord` with explicit `observedDays` and `outcome`).
 
 ---
 
@@ -67,26 +68,27 @@ To keep the distinction between physics and artistic design explicit:
 
 Both wallpapers are rendered from the same sequence of simulation snapshots at `1920×1080` using pure CSS `@keyframes` (zero SMIL) and native `@media (prefers-reduced-motion: reduce)` fallbacks:
 
-- **Home (`home.js`)**: Uniform orthographic projection inclined to the orbital plane, framing all four bodies in the upper `8%–37%` high-visibility region above Antigravity's native vertical fade mask. Orbital trails use Catmull–Rom cubic Bézier splines split strictly per civilization and gated with `steps(1, end)` so rebirth boundaries never draw cross-civilization jump lines.
+- **Home (`home.js`)**: Uniform orthographic projection inclined to the orbital plane, framing bodies in the upper `8%–37%` high-visibility region above Antigravity's native vertical fade mask. When a distant bound star swings beyond `12–22 AU` from the planet/host cluster, framing smoothly weights toward the active inner cluster while softly clamping the outlier near the observatory perimeter so orbital motion remains legible without altering the physics. Orbital trails use Catmull–Rom cubic Bézier splines split strictly per civilization and gated with `steps(1, end)` so rebirth boundaries never draw cross-civilization jump lines.
 - **Chat (`pass.js`, `surface.js`, `compact-sky.cjs`)**:
   - Places a close-up blue planet in the left port window while tracking initial host star $\gamma$.
   - Companion stars $\alpha$ and $\beta$ are projected onto a local tangent plane around $\gamma$ from their real 3D relative directions (`companions()`), organically producing double or triple sunrises when geometry aligns. Field of view, apparent stellar radii, and limb glare are artistically scaled for legibility inside the narrow port window.
-  - On demise, night-side city lights retain their pre-extinction brightness (`portLight`) and fade progressively across four latitude bands (`belt0`–`belt3`, ~4.6 s) reusing one embedded texture via `<use>`. The expanding radio echo circle stays anchored at its first demise sky projection (`portEcho` / `originXY`).
+  - On **confirmed extinction** (`outcome === 'extinct'`), night-side city lights retain their pre-extinction brightness (`portLight`) and fade progressively across four latitude bands (`belt0`–`belt3`, ~4.6 s) reusing one embedded texture via `<use>`, while the expanding radio echo circle stays anchored at its first demise sky projection (`portEcho` / `originXY`).
+  - On **surviving departure** (`escaped_alive`, `dissolved_binary`, `observation_ended`), the planet keeps its blue ocean glow and warm night-side city lights with zero blackout and no extinction radio echo while the scene calmly fades out toward the next triple-star system.
   - **Size Budget Guard (`lens.cjs`)**: Hard-capped at `512 KiB` (`524,288 B`). If a Chat SVG exceeds `508,000 B`, `lens.cjs` compacts the Milky Way raster layer (`smallSky(seed, 105000)`) before ever falling back to vector foreground stars.
 
 ---
 
 ## 4. Playback Sync, Pause & Persistence (`mcp_server.cjs`)
 
-Because Antigravity's `<img src="data:image/svg+xml,...">` wallpaper rendering does not expose a live host animation clock back to MCP servers, Engine `v2.5` explicitly separates three states:
+Because Antigravity's `<img src="data:image/svg+xml,...">` wallpaper rendering does not expose a live host animation clock back to MCP servers, Engine `v2.6` explicitly separates three states:
 
 1. **Simulation State (`engine.sim`)**: The solver positioned at the end of the currently published `75–180 s` segment, ready to compute the next segment cleanly.
 2. **Playback State (`engine.timeline`, `segPublishedAtMs`)**: Per-second metadata recorded while building the active segment. `no_fixed_sun_status` indexes into this timeline by elapsed wall-clock time since publication (`wall-clock-estimate-from-publish`), preventing future segment-end demises from being spoiled early.
-3. **Persisted State (`$PLUGIN_DATA/no-fixed-sun-universe.json`, schema `v3`, backward-compatible with `v2`)**: On clean shutdown or pause, the server deterministically replays from `segStartEpoch` to the current playback second and persists that exact state.
+3. **Persisted State (`$PLUGIN_DATA/no-fixed-sun-universe.json`, schema `v4`, backward-compatible with `v2` & `v3`)**: On clean shutdown or pause, the server deterministically replays from `segStartEpoch` to the current playback second and persists that exact state.
 
-**Pause & Resume**:
-- `no_fixed_sun_pause` reconstructs the exact current playback moment, publishes zero-`@keyframes` static Home and Chat SVG snapshots so both wallpapers visually freeze, and persists `paused: true`.
-- `no_fixed_sun_resume` restarts live segments from that exact frozen physical state without skipping ahead.
+**Idempotent Pause & Resume**:
+- `no_fixed_sun_pause` is strictly idempotent (no-op when already paused): reconstructs the exact current playback moment, publishes zero-`@keyframes` static Home and Chat SVG snapshots so both wallpapers visually freeze, and persists `paused: true`.
+- `no_fixed_sun_resume` is strictly idempotent (no-op when already running): restarts live segments from the exact frozen physical state without skipping ahead, rolling back cleanly if rendering or file writes fail.
 
 ---
 
@@ -97,9 +99,10 @@ Because Antigravity's `<img src="data:image/svg+xml,...">` wallpaper rendering d
 ```bash
 node bridge/no-fixed-sun/build-preview.cjs
 node bridge/no-fixed-sun/build-preview.cjs --check
+node --test tests/*.cjs
 ```
 
-This ensures the local browser preview and the live Antigravity plugin share identical physics, climate, and projection logic.
+This ensures the local browser preview and the live Antigravity plugin share identical physics, climate, and projection logic, and verifies idempotent playback controls, escape classification, and orbital conservation in isolated temporary directories.
 
 ---
 

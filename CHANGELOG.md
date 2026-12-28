@@ -2,6 +2,20 @@
 
 All notable changes to **Elsewhere** are documented in this file.
 
+## [1.7.3] - 2026-12-28
+
+Stability & physics hotfix making playback controls strictly idempotent and cleanly separating physical stellar escape, camera framing, and civilization extinction.
+
+### Fixed
+- **Idempotent Pause & Resume (`mcp_server.cjs`, Engine `v2.6`)**: Calling `no_fixed_sun_resume` while already running (or `no_fixed_sun_pause` while already paused) now returns the current status without advancing physics, rewriting theme/SVG files, or flipping slots; added early-startup initialization guard and publish-failure state rollback.
+- **Escape Classification for Distant Bound Orbits (`epoch.js`)**: Removed the unconditional `dist > 45 AU` shortcut that misclassified gravitationally bound inward-falling stars as hyperbolic escapees. Physical escape now requires isolation from both remaining stars (`> 26 AU`), outward radial velocity (`rdot > 0`), positive relative orbital energy (`E_rel > 0`), a bound inner binary (`E_pair < 0`), `30` days of continuous hysteresis, and an explicit two-body planetary binding check (`e_pk < 0`) before classifying a civilization as `escaped_alive`.
+- **Surviving Civilization Visuals (`epoch.js`, `pass.js`, `home.js`, `paint.js`)**: Replaced overloaded `!!e.cause` death detection with explicit structured `outcome` states (`active`, `extinct`, `escaped_alive`, `dissolved_binary`, `observation_ended`). Civilizations alive when observation ends keep their living blue planetary glow and warm night-side city lights (zero 4-band extinction blackout, ash fade, or death radio echo) and are no longer counted as extinct.
+
+### Improved
+- **Smart Focus Camera for Distant Bound Orbits (`home.js`)**: Smoothly weights observatory framing toward the planet and its active gravitating neighbors (`<= 12–22 AU`) while gently clamping distant outliers near the viewport perimeter, keeping long-period bound orbits visibly animated without perturbing the physics.
+- **Granular Civilization Outcome Tracking (`epoch.js`, `mcp_server.cjs`)**: Separated `extinctCivilizationsCount`, `survivedCivilizationsCount`, `transitionEndedCount`, `observedCivilizationsCount`, and `longestObservedRecord` (`observedDays`), with full backward-compatible migration for `v2`/`v3` universe saves.
+- **Zero-Dependency Regression Suite (`tests/`)**: Added built-in `node:test` suites (`tests/resume-idempotency.cjs`, `tests/escape-classification.cjs`, `tests/physics-regression.cjs`) covering idempotency, 15 escape/camera/extinction cases (A–O), and physics/asset invariants.
+
 ## [1.7.2] - 2026-12-28
 
 ### Fixed

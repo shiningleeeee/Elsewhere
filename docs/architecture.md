@@ -8,11 +8,12 @@ This document covers how **Elsewhere** integrates with [Antigravity](https://ant
 
 ```text
 elsewhere/
-├── plugin.json                      # Plugin manifest (v1.7.2)
+├── plugin.json                      # Plugin manifest (v1.7.3)
 ├── mcp_config.json                  # Declares mcpServers.no_fixed_sun (built-in agy-node)
 ├── CHANGELOG.md
 ├── LICENSE
 ├── README.md
+├── tests/                           # Built-in node:test regression suites (zero npm deps)
 ├── docs/
 │   ├── architecture.md              # This file
 │   ├── no-fixed-sun.md              # Physics, climate, dual-camera & sync reference
@@ -76,7 +77,7 @@ To keep `No Fixed Sun` streaming smoothly without visual corruption:
       "command": "agy-node",
       "args": [
         "bridge/no-fixed-sun/mcp_server.cjs",
-        "--dual-camera-v25b"
+        "--dual-camera-v26"
       ]
     }
   }

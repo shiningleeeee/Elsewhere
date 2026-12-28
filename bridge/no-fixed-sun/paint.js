@@ -207,7 +207,7 @@ globalThis.buildStars = function buildStars(seq, seconds = 0, sky = '', opts = {
     // Restart the text hold at each birth, even midway through a numeric bucket.
     let bucket = 0;
     const vals = seq.map((o, idx) => {
-      if (o.number !== seq[bucket].number || o.deceased !== seq[bucket].deceased || (o.deceased && o.caption !== seq[bucket].caption) || idx - bucket >= minRunFrames) bucket = idx;
+      if (o.number !== seq[bucket].number || o.outcome !== seq[bucket].outcome || o.deceased !== seq[bucket].deceased || ((o.deceased || o.survived) && o.caption !== seq[bucket].caption) || idx - bucket >= minRunFrames) bucket = idx;
       return seq[bucket][key] || '';
     });
     let out = '', a = 0;

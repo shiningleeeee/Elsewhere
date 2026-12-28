@@ -3,7 +3,12 @@
 // - Physical orbital kinematics & multi-star inverse-square irradiance (free.js)
 // - Simplified radiative-balance climate estimate: gray-body Stefan-Boltzmann temperature (℃)
 //   with a +33 K Earth-like greenhouse offset, linear ice-albedo ramp below 0℃, and 14-day thermal lag
-// - Stylized Three-Body era taxonomy & civilization resilience (浸泡 / 脱水, unbounded longevity chronicle)
+// - Structured observation outcomes distinguishing:
+//     * 'active'            : continuing free three-body evolution
+//     * 'extinct'           : confirmed civilization extinction (collision, Roche, climate, rogue planet)
+//     * 'escaped_alive'     : sustained hyperbolic stellar escape with a gravitationally bound living planet
+//     * 'dissolved_binary'  : sustained hyperbolic escape of a third star while the planet remains in the binary
+//     * 'observation_ended' : extreme long-period bound excursion (>120 AU sustained >1800 d); not escape or death
 (function (root) {
   'use strict';
   const phys = root.NoFixedSunPhysics;
@@ -13,6 +18,11 @@
   const SOLAR_CONST = 1361; // W/m^2 at 1 AU
   const BASE_ALBEDO = 0.30;
   const D = 0.125; // internal step = 3 hours
+
+  const ESCAPE_DIST_AU = 26;      // Min isolation from both remaining stars for physical escape candidate
+  const ESCAPE_HOLD_DAYS = 30;    // Sustained hysteresis days before confirming physical hyperbolic escape
+  const EXTREME_BOUND_AU = 120;   // Extreme bound-orbit separation threshold (pure camera/observation transition)
+  const EXTREME_HOLD_DAYS = 1800; // Sustained days (>100 real s) before ending observation of extreme bound orbit
 
   const sat = x => min(1, max(0, x));
   const ease = x => sat(x) ** 2 * (3 - 2 * sat(x));
@@ -42,15 +52,32 @@
     return max(-270, min(1600, eqK - 273.15));
   }
 
-  function init(seed, number, records = [], best = null, endedCount = 0) {
+  function inferLegacyOutcome(cause) {
+    if (!cause) return 'active';
+    if (cause.startsWith('脱离三体')) return 'escaped_alive';
+    if (cause.startsWith('第三颗恒星')) return 'dissolved_binary';
+    if (cause.startsWith('恒星极远') || cause.startsWith('远距长周期') || cause.startsWith('轨道尺度')) return 'observation_ended';
+    return 'extinct';
+  }
+
+  function init(seed, number, records = [], best = null, stats = null) {
     const s = phys.create(seed);
     const t0C = equilibriumTempC(s.flux);
+    const st = stats || {};
+    const extinctCount = max(0, Number(st.extinctCount) || 0);
+    const survivedCount = max(0, Number(st.survivedCount) || 0);
+    const transitionCount = max(0, Number(st.transitionCount) || 0);
+    const endedCount = max(extinctCount + survivedCount + transitionCount, Number(st.endedCount) || 0);
     return {
       s,
       number,
-      endedCount: max(0, Number(endedCount) || 0),
+      endedCount,
+      extinctCount,
+      survivedCount,
+      transitionCount,
       records: Array.isArray(records) ? records.slice(-12) : [],
       best: best || null,
+      outcome: 'active',
       age: 0,
       after: 0,
       cause: '',
@@ -75,6 +102,9 @@
       falling: false,
       quiet: 0,
       milestone: 0,
+      escapeCandidate: -1,
+      escapeHold: 0,
+      farHold: 0,
       seed: s.seed,
       scale: null,
       x: 0,
@@ -89,13 +119,12 @@
 
   function view(e, dt) {
     const s = e.s, p = s.p;
-    // Gentle 3D camera orbital azimuth drift tuned for 18 days/s pace (~2.3 deg/s serene drift)
+    // Gentle 3D camera orbital azimuth drift tuned for 18 days/s pace
     e.camAngle += dt * 0.0022;
     const ca = cos(e.camAngle), sa = sin(e.camAngle);
     const tilt = 0.42 + 0.08 * sin(e.camAngle * 0.35);
     const ct = cos(tilt), st = sin(tilt);
 
-    // Center on 3-star barycenter so camera tracks smoothly in 3D
     const [m0, m1, m2] = s.mass;
     const mt = m0 + m1 + m2;
     const cx = (m0 * p[0][0] + m1 * p[1][0] + m2 * p[2][0]) / mt;
@@ -105,7 +134,6 @@
     const rx = [], ry = [], rz = [];
     for (let i = 0; i < 4; i++) {
       const dx = p[i][0] - cx, dy = p[i][1] - cy, dz = p[i][2] - cz;
-      // Rotate around Y then tilt around X for cinematic 3D orbital projection
       const x1 = dx * ca + dz * sa;
       const z1 = -dx * sa + dz * ca;
       const y2 = -dy * ct + z1 * st;
@@ -139,26 +167,146 @@
     e.when = e.clock;
   }
 
-  function end(e, cause) {
-    if (e.cause) return;
+  // Unified observation completion handler that strictly distinguishes:
+  //   'extinct' | 'escaped_alive' | 'dissolved_binary' | 'observation_ended'
+  function finishObservation(e, outcome, cause) {
+    if (e.outcome !== 'active') return;
+    e.outcome = outcome;
     e.cause = cause;
     e.endDay = max(1, Math.ceil(e.s.t));
-    e.origin = e.q[3].slice();
     e.after = 0;
-    const rec = { number: e.number, days: e.endDay, cause, seed: e.seed };
+    if (outcome === 'extinct') {
+      e.origin = e.q[3].slice();
+      e.extinctCount = (Number(e.extinctCount) || 0) + 1;
+    } else if (outcome === 'escaped_alive') {
+      e.origin = null;
+      e.survivedCount = (Number(e.survivedCount) || 0) + 1;
+    } else {
+      e.origin = null;
+      e.transitionCount = (Number(e.transitionCount) || 0) + 1;
+    }
     e.endedCount = (Number(e.endedCount) || 0) + 1;
+    const rec = {
+      number: e.number,
+      days: e.endDay,
+      observedDays: e.endDay,
+      outcome,
+      cause,
+      seed: e.seed,
+    };
     e.records.push(rec);
     if (e.records.length > 12) e.records.shift();
-    if (!e.best || rec.days > e.best.days) e.best = rec;
-    event(e, cause, 4);
+    if (!e.best || rec.observedDays > (e.best.observedDays || e.best.days || 0)) e.best = rec;
+    event(e, cause, outcome === 'extinct' ? 4 : 0);
   }
 
   function compressBar(distAU) {
-    // Logarithmic/piecewise distance scale (0.04..1.0) inspired by SYKM tt1d/tt2d/tt3d
     let v = distAU;
     if (v > 5 && v <= 12) v = 5 + 0.45 * (v - 5);
     else if (v > 12) v = 8.15;
     return sat(v / 8.5);
+  }
+
+  // Evaluate whether the three-body system satisfies physical hyperbolic escape criteria
+  // (sustained outward hyperbolic velocity relative to a bound inner binary), plus separate
+  // tracking for extreme bound excursions (>120 AU sustained >1800 d).
+  function evaluateSystemSeparation(e, d) {
+    const s = e.s, m = s.mass, p = s.p, v = s.v;
+    const totalM = m[0] + m[1] + m[2];
+
+    let escIdx = -1;
+    let escA = -1, escB = -1;
+    let maxIsoMin = 0;
+
+    for (let k = 0; k < 3; k++) {
+      const a = (k + 1) % 3, b = (k + 2) % 3;
+      const dka = gap(p[k], p[a]), dkb = gap(p[k], p[b]);
+      const isoMin = min(dka, dkb);
+      if (isoMin > maxIsoMin) maxIsoMin = isoMin;
+      if (isoMin <= ESCAPE_DIST_AU) continue;
+
+      const dab = gap(p[a], p[b]);
+      const mab = m[a] + m[b];
+      const cmx = (m[a] * p[a][0] + m[b] * p[b][0]) / mab;
+      const cmy = (m[a] * p[a][1] + m[b] * p[b][1]) / mab;
+      const cmz = (m[a] * p[a][2] + m[b] * p[b][2]) / mab;
+      const vcmx = (m[a] * v[a][0] + m[b] * v[b][0]) / mab;
+      const vcmy = (m[a] * v[a][1] + m[b] * v[b][1]) / mab;
+      const vcmz = (m[a] * v[a][2] + m[b] * v[b][2]) / mab;
+
+      const rx = p[k][0] - cmx, ry = p[k][1] - cmy, rz = p[k][2] - cmz;
+      const dist = hypot(rx, ry, rz);
+      if (dist <= ESCAPE_DIST_AU) continue;
+
+      const vx = v[k][0] - vcmx, vy = v[k][1] - vcmy, vz = v[k][2] - vcmz;
+      const rdot = (rx * vx + ry * vy + rz * vz) / dist;
+      const relEnergy = 0.5 * (vx * vx + vy * vy + vz * vz) - phys.G * totalM / dist;
+
+      // Require remaining pair {a, b} to be genuinely bound and compact relative to dist
+      const vabx = v[b][0] - v[a][0], vaby = v[b][1] - v[a][1], vabz = v[b][2] - v[a][2];
+      const pairEnergy = 0.5 * (vabx * vabx + vaby * vaby + vabz * vabz) - phys.G * mab / max(dab, 1e-9);
+      const innerPairBound = pairEnergy < 0 && dab < 0.35 * dist;
+
+      if (rdot > 0 && relEnergy > 0 && innerPairBound) {
+        escIdx = k;
+        escA = a;
+        escB = b;
+        break;
+      }
+    }
+
+    if (escIdx >= 0) {
+      if (e.escapeCandidate === escIdx) e.escapeHold += D;
+      else { e.escapeCandidate = escIdx; e.escapeHold = D; }
+
+      if (e.escapeHold >= ESCAPE_HOLD_DAYS) {
+        const k = escIdx, a = escA, b = escB;
+        // True two-body gravitational binding check between planet and escaping star k
+        const rpk = d[k];
+        const vpkx = v[3][0] - v[k][0], vpky = v[3][1] - v[k][1], vpkz = v[3][2] - v[k][2];
+        const ePK = 0.5 * (vpkx * vpkx + vpky * vpky + vpkz * vpkz) - phys.G * m[k] / max(rpk, 1e-9);
+        const aPK = ePK < 0 ? (-phys.G * m[k] / (2 * ePK)) : Infinity;
+        const planetBoundToK = ePK < 0 && rpk < 5.0 && aPK > 0 && aPK < 6.5 && d[a] > 20 && d[b] > 20;
+
+        if (planetBoundToK && e.hot < 8 && e.cold < 20) {
+          return { outcome: 'escaped_alive', cause: '脱离三体系统 · 观测结束时文明仍在延续' };
+        }
+
+        // Check whether planet remains gravitationally bound to the surviving inner binary {a, b}
+        const mab = m[a] + m[b];
+        const cmx = (m[a] * p[a][0] + m[b] * p[b][0]) / mab;
+        const cmy = (m[a] * p[a][1] + m[b] * p[b][1]) / mab;
+        const cmz = (m[a] * p[a][2] + m[b] * p[b][2]) / mab;
+        const vcmx = (m[a] * v[a][0] + m[b] * v[b][0]) / mab;
+        const vcmy = (m[a] * v[a][1] + m[b] * v[b][1]) / mab;
+        const vcmz = (m[a] * v[a][2] + m[b] * v[b][2]) / mab;
+        const rpab = hypot(p[3][0] - cmx, p[3][1] - cmy, p[3][2] - cmz);
+        const vpab2 = (v[3][0] - vcmx) ** 2 + (v[3][1] - vcmy) ** 2 + (v[3][2] - vcmz) ** 2;
+        const ePAB = 0.5 * vpab2 - phys.G * mab / max(rpab, 1e-9);
+
+        if (ePAB < 0 && rpab < 12.0) {
+          return { outcome: 'dissolved_binary', cause: '第三颗恒星逃逸 · 转向下一三体星系' };
+        }
+        // Planet is unbound (merely passing near k or flung freely) — do NOT claim escaped_alive;
+        // let free dynamics continue until natural capture or rogue-planet freeze.
+      }
+    } else {
+      e.escapeCandidate = -1;
+      e.escapeHold = 0;
+    }
+
+    // Separate observation-only fallback for extreme bound long-period excursions (>120 AU sustained >1800 d).
+    // Never mislabeled as physical escape or civilization extinction.
+    if (maxIsoMin > EXTREME_BOUND_AU) {
+      e.farHold = (Number(e.farHold) || 0) + D;
+      if (e.farHold >= EXTREME_HOLD_DAYS) {
+        return { outcome: 'observation_ended', cause: '远距长周期轨道 · 观测站转向下一星系' };
+      }
+    } else {
+      e.farHold = 0;
+    }
+
+    return null;
   }
 
   function tick(e) {
@@ -178,66 +326,30 @@
     const pair = min(gap(s.p[0], s.p[1]), gap(s.p[1], s.p[2]), gap(s.p[2], s.p[0]));
     e.near = wide;
 
-    // Escape distance detection:
-    // 1) Planet flung > 16 AU from all stars (rogue frozen world)
+    // Rogue planet escape (planet flung > 16 AU from all three stars -> eternal deep freeze)
     const allFar = d.every(x => x > 16);
 
-    // 2) Hyperbolic three-body system dissolution (one star permanently unbound & receding > 26 AU,
-    //    or extreme separation > 45 AU where the observatory camera would compress inner orbits to <1 px)
-    let dissolved = null;
-    if (!e.cause && !s.collision && !allFar) {
-      const m = s.mass, p = s.p, v = s.v;
-      const totalM = m[0] + m[1] + m[2];
-      for (let k = 0; k < 3; k++) {
-        const a = (k + 1) % 3, b = (k + 2) % 3;
-        // Star k is the isolated escapee only when separated from BOTH remaining stars
-        if (min(gap(p[k], p[a]), gap(p[k], p[b])) <= 26) continue;
-        const mab = m[a] + m[b];
-        const rx = p[k][0] - (m[a] * p[a][0] + m[b] * p[b][0]) / mab;
-        const ry = p[k][1] - (m[a] * p[a][1] + m[b] * p[b][1]) / mab;
-        const rz = p[k][2] - (m[a] * p[a][2] + m[b] * p[b][2]) / mab;
-        const dist = hypot(rx, ry, rz);
-        const vx = v[k][0] - (m[a] * v[a][0] + m[b] * v[b][0]) / mab;
-        const vy = v[k][1] - (m[a] * v[a][1] + m[b] * v[b][1]) / mab;
-        const vz = v[k][2] - (m[a] * v[a][2] + m[b] * v[b][2]) / mab;
-        const rdot = (rx * vx + ry * vy + rz * vz) / dist;
-        const relEnergy = 0.5 * (vx * vx + vy * vy + vz * vz) - phys.G * totalM / dist;
-        if ((rdot > 0 && relEnergy > 0) || dist > 45) {
-          const planetWithEscapee = d[k] < 6 && d[a] > 20 && d[b] > 20;
-          dissolved = planetWithEscapee
-            ? '脱离三体引力 · 驶入单星恒纪元'
-            : (dist > 45 && !(rdot > 0 && relEnergy > 0))
-              ? '恒星极远分离 · 转向下一三体星系'
-              : '第三颗恒星永久逃逸 · 退化为双星系统';
-          break;
-        }
-      }
-    }
-
-    if (e.cause) {
+    if (e.outcome !== 'active') {
       e.after += D;
       return;
     }
 
+    // 1. Confirmed physical extinction events
     if (s.collision) {
       const msg = s.collision === 'roche'
         ? '坠入洛希极限 · 大撕裂，文明覆灭'
         : s.collision === 'stars'
           ? '双星相撞 · 观测中断'
           : '行星坠入恒星 · 文明覆灭';
-      end(e, msg);
+      finishObservation(e, 'extinct', msg);
       return;
     }
     if (allFar) {
-      end(e, '三飞星逃逸 · 永夜冰封，文明覆灭');
-      return;
-    }
-    if (dissolved) {
-      end(e, dissolved);
+      finishObservation(e, 'extinct', '三飞星逃逸 · 永夜冰封，文明覆灭');
       return;
     }
 
-    // Three-Body Era & Dehydration classification
+    // 2. Three-Body Era & Dehydration classification
     const lingkong = d.filter(x => x < 0.52).length;
     const feixing = e.tempC < -55 ? d.filter(x => x > 2.8).length : 0;
     const stable = e.tempC >= -45 && e.tempC <= 65;
@@ -260,7 +372,14 @@
       const cause = e.hot >= 10
         ? (lingkong >= 2 ? e.era + ' · 烈焰焚世，文明覆灭' : '持续高温 · 文明覆灭')
         : (feixing >= 2 ? e.era + ' · 全球冰封，文明覆灭' : '漫长严寒 · 全球冰封');
-      end(e, cause);
+      finishObservation(e, 'extinct', cause);
+      return;
+    }
+
+    // 3. Separate physical stellar escape / observation transition evaluation (non-extinction)
+    const sepEvent = evaluateSystemSeparation(e, d);
+    if (sepEvent) {
+      finishObservation(e, sepEvent.outcome, sepEvent.cause);
       return;
     }
 
@@ -312,7 +431,10 @@
   function sample(e) {
     const s = e.s;
     const age = e.clock - e.when;
-    const deceased = !!e.cause;
+    const outcome = e.outcome || inferLegacyOutcome(e.cause);
+    const ended = outcome !== 'active';
+    const deceased = outcome === 'extinct';
+    const survived = ended && !deceased;
     const f = s.flux;
     const A = e.after;
     const cycleFade = ease(e.clock / 14);
@@ -323,20 +445,28 @@
     let eqA = ease(age / 15) * (1 - ease((age - 50) / 20));
     let msgA = ease(age / 6) * (1 - ease((age - 58) / 20));
 
-    const escaped = deceased && (e.cause.startsWith('脱离三体') || e.cause.startsWith('第三颗恒星永久逃逸') || e.cause.startsWith('恒星极远分离'));
-
     if (deceased) {
-      text = A < 55 ? e.cause : A < 130 ? (escaped ? '观测站转向下一片星域' : '最后一组信号仍在传播') : '';
+      text = A < 55 ? e.cause : A < 130 ? '最后一组信号仍在传播' : '';
       math = 4;
       eqA = ease((A - 30) / 20) * (1 - ease((A - 95) / 20));
       msgA = A < 55
         ? ease(A / 5) * (1 - ease((A - 45) / 10))
         : ease((A - 55) / 13) * (1 - ease((A - 112) / 18));
+    } else if (survived) {
+      // Quiet departure record for living civilizations leaving observation — no death equation or echo
+      text = A < 70 ? e.cause : A < 132 ? '观测站转向下一片星域' : '';
+      math = 0;
+      eqA = 0;
+      msgA = A < 70
+        ? ease(A / 6) * (1 - ease((A - 58) / 12))
+        : ease((A - 70) / 12) * (1 - ease((A - 116) / 16));
     }
 
     const M = {};
     M.scene = round(cycleFade * (1 - ease((A - 140) / 19)), 3);
+    M.outcome = outcome;
     M.deceased = deceased;
+    M.survived = survived;
     M.after = round(A, 1);
 
     s.mass.forEach((m, i) => {
@@ -348,17 +478,18 @@
     const point = e.q[3];
     M.point = point.map(a => round(a, 1)).join(' ');
 
-    // Living cyan planet dims into amber-ochre when dehydrated (脱水)
+    // Surviving civilizations keep their living cyan ocean glow & avoid ash/dying fade!
     const activeFactor = e.bioState === '浸泡' ? 1.0 : 0.42;
-    M.blue = round(activeFactor * (1 - glow * 0.72) * (1 - ease(A / 5)), 3);
-    M.ash = round((deceased ? 0.65 : (e.bioState === '脱水' ? 0.45 : 0.08)) * (1 - 0.85 * ease(A / 85)), 3);
-    M.burn = round(min(1, glow ** 2 + 0.30 * ease(e.hot / 12)) * (1 - ease(A / 15)), 3);
+    const extinctFade = deceased ? (1 - ease(A / 5)) : 1;
+    M.blue = round(activeFactor * (1 - glow * 0.72) * extinctFade, 3);
+    M.ash = round((deceased ? 0.65 : (e.bioState === '脱水' ? 0.45 : 0.08)) * (deceased ? (1 - 0.85 * ease(A / 85)) : 1), 3);
+    M.burn = round(min(1, glow ** 2 + 0.30 * ease(e.hot / 12)) * (deceased ? (1 - ease(A / 15)) : 1), 3);
 
     const source = deceased ? (e.origin || point) : (e.wave || point);
     M.pulse = source.map(a => round(a, 1)).join(' ');
     const pa = deceased ? A : 88 - e.pulse;
     M.rad = round(4 + pa * (deceased ? 7.5 : 1.7), 1);
-    M.echo = round(deceased ? ease(pa / 3) * 0.36 * (1 - ease(pa / 142)) : 0.34 * ease(pa / 4) * (1 - ease(pa / 46)), 3);
+    M.echo = survived ? 0 : round(deceased ? ease(pa / 3) * 0.36 * (1 - ease(pa / 142)) : 0.34 * ease(pa / 4) * (1 - ease(pa / 46)), 3);
 
     M.b0 = round(max(0.05, e.dBars[0]), 3);
     M.b1 = round(max(0.05, e.dBars[1]), 3);
@@ -374,7 +505,13 @@
     const years = (dayInt / 365.25).toFixed(1);
     M.ratio = 'F / Fₑ = ' + (f < 0.01 ? f.toExponential(1) : f.toFixed(2)) + '  ·  ' + tempStr;
 
-    const eraTag = deceased ? (escaped ? '三体解体' : '文明终结') : (e.era + ' · ' + e.bioState);
+    const eraTag = deceased
+      ? '文明终结'
+      : outcome === 'escaped_alive'
+        ? '脱离三体系统'
+        : survived
+          ? '观测转场'
+          : (e.era + ' · ' + e.bioState);
     M.heading = '第 ' + String(e.number).padStart(2, '0') + ' 号文明  ·  ' + eraTag + '  ·  ' + tempStr;
     M.headA = round(0.80 * (1 - ease((A - 68) / 24)), 3);
 
@@ -382,7 +519,8 @@
       M.caption = text;
       M.msgA = round(msgA * 0.86, 3);
     } else {
-      const bestTxt = e.best ? ('  ·  极值 #' + String(e.best.number).padStart(2, '0') + ' (' + (e.best.days / 365.25).toFixed(1) + '年)') : '';
+      const bestDays = e.best ? (e.best.observedDays || e.best.days || 0) : 0;
+      const bestTxt = e.best ? ('  ·  极值 #' + String(e.best.number).padStart(2, '0') + ' (' + (bestDays / 365.25).toFixed(1) + '年)') : '';
       M.caption = '已观测 ' + dayInt + ' 日 (' + years + '年)' + bestTxt;
       M.msgA = round(0.56 * (1 - ease((A - 68) / 24)), 3);
     }
@@ -396,10 +534,29 @@
       e = Object.assign({}, saved);
       if (e.near === null || e.near === undefined) e.near = Infinity;
       if (!Array.isArray(e.records)) e.records = [];
+      if (typeof e.outcome !== 'string') e.outcome = inferLegacyOutcome(e.cause);
       if (typeof e.endedCount !== 'number' || !Number.isFinite(e.endedCount)) {
-        // Migrate legacy saves where only the trailing 12 records were stored
-        e.endedCount = max(e.records.length, (Number(e.number) || 1) - (e.cause ? 0 : 1));
+        e.endedCount = max(e.records.length, (Number(e.number) || 1) - (e.outcome === 'active' ? 1 : 0));
       }
+      if (typeof e.extinctCount !== 'number' || !Number.isFinite(e.extinctCount)) {
+        // Migrate v2/v3 saves: preserve observed survivor/transition records accurately
+        let surv = 0, trans = 0;
+        for (const r of e.records) {
+          const ro = r.outcome || inferLegacyOutcome(r.cause);
+          if (ro === 'escaped_alive') surv++;
+          else if (ro === 'dissolved_binary' || ro === 'observation_ended') trans++;
+        }
+        e.survivedCount = max(0, Number(e.survivedCount) || surv);
+        e.transitionCount = max(0, Number(e.transitionCount) || trans);
+        e.extinctCount = max(0, e.endedCount - e.survivedCount - e.transitionCount);
+      } else {
+        e.survivedCount = max(0, Number(e.survivedCount) || 0);
+        e.transitionCount = max(0, Number(e.transitionCount) || 0);
+        e.endedCount = max(e.endedCount, e.extinctCount + e.survivedCount + e.transitionCount);
+      }
+      if (typeof e.escapeCandidate !== 'number') e.escapeCandidate = -1;
+      if (typeof e.escapeHold !== 'number') e.escapeHold = 0;
+      if (typeof e.farHold !== 'number') e.farHold = 0;
       if (typeof e.camAngle !== 'number') e.camAngle = 0;
       if (typeof e.tempC !== 'number') e.tempC = equilibriumTempC(e.s.flux);
       if (!e.era) e.era = '恒纪元';
@@ -424,8 +581,13 @@
         while (buffer + 1e-9 >= D) {
           buffer -= D;
           tick(e);
-          if (e.after >= 160) {
-            e = init(hash(e.seed), e.number + 1, e.records, e.best, e.endedCount);
+          if (e.outcome !== 'active' && e.after >= 160) {
+            e = init(hash(e.seed), e.number + 1, e.records, e.best, {
+              endedCount: e.endedCount,
+              extinctCount: e.extinctCount,
+              survivedCount: e.survivedCount,
+              transitionCount: e.transitionCount,
+            });
             reborn = true;
             view(e, 0);
           }
@@ -436,5 +598,8 @@
     };
   }
 
-  root.NoFixedSunEpoch = { create, equilibriumTempC };
+  root.NoFixedSunEpoch = {
+    create, equilibriumTempC,
+    ESCAPE_DIST_AU, ESCAPE_HOLD_DAYS, EXTREME_BOUND_AU, EXTREME_HOLD_DAYS,
+  };
 })(globalThis);

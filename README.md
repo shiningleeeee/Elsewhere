@@ -135,6 +135,11 @@ git clone https://github.com/shiningleeeee/Elsewhere.git "$env:USERPROFILE\.gemi
 git clone https://github.com/shiningleeeee/Elsewhere.git ~/.gemini/config/plugins/elsewhere
 ```
 
+If you use the [Antigravity CLI](https://antigravity.google/docs/plugins), you can also install directly from GitHub:
+```bash
+agy plugin install https://github.com/shiningleeeee/Elsewhere
+```
+
 ### Enable & Apply
 
 1. Open Antigravity and go to **Customizations / Plugins → Elsewhere** (if the newly cloned folder does not appear yet, refresh or restart Antigravity once).
@@ -144,7 +149,11 @@ git clone https://github.com/shiningleeeee/Elsewhere.git ~/.gemini/config/plugin
    - **Silent Orbit**, **The Shape of Wind**, and **The Sea Above Us** follow Antigravity's Light / Dark mode automatically.
    - **No Fixed Sun** supports **Dark mode only**.
 
-### Updating
+<a id="updating"></a>
+
+### Updating & Release Notifications
+
+Elsewhere makes **zero outbound network requests** and stays fully offline—it does not poll GitHub or interrupt your chats with update banners. To receive notifications when new releases ship, click **Watch → Custom → Releases** at the top of this repository.
 
 While **No Fixed Sun** is active, its background engine updates `wallpapers.home.src` and `wallpapers.chat.src` inside `themes/no-fixed-sun-dark.json` to swap live SVG slots. To pull updates safely without losing any custom palette edits you may have made:
 

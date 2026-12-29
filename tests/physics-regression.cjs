@@ -106,7 +106,7 @@ test('All shipped theme variants resolve cold-boot assets within host limits', (
     'The Shape of Wind': ['light', 'dark'],
     'The Sea Above Us': ['light', 'dark'],
     'No Fixed Sun': ['dark'],
-    'MoDu': ['light'],
+    'A Crossing in Ink': ['light'],
   };
   const variants = [];
   for (const f of files) {
@@ -114,10 +114,10 @@ test('All shipped theme variants resolve cold-boot assets within host limits', (
     variants.push([obj.label, obj.mode]);
     assert.equal(f, obj.id + '.json');
     assert.ok(obj.wallpapers?.home?.src && obj.wallpapers?.chat?.src, 'Missing Home or Chat: ' + f);
-    if (obj.label === 'MoDu') {
-      assert.equal(obj.id, 'modu-light');
-      assert.equal(obj.wallpapers.home.src, 'assets/modu/home-light.webp');
-      assert.equal(obj.wallpapers.chat.src, 'assets/modu/chat-light.webp');
+    if (obj.label === 'A Crossing in Ink') {
+      assert.equal(obj.id, 'a-crossing-in-ink-light');
+      assert.equal(obj.wallpapers.home.src, 'assets/a-crossing-in-ink/home-light.webp');
+      assert.equal(obj.wallpapers.chat.src, 'assets/a-crossing-in-ink/chat-light.webp');
     }
     for (const wp of Object.values(obj.wallpapers)) {
       assert.ok(!wp.src.includes('live-'), 'Cold-boot theme must not point to live-*.svg');

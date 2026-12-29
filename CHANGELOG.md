@@ -6,8 +6,8 @@ All notable changes to **Elsewhere** are documented in this file.
 
 ### Added
 
-- **MoDu (墨渡)** brings Chinese ink wash to Elsewhere in Light mode. A 36-second Home animation plays once and settles on the last ripple. The static 4K Chat wallpaper keeps the boat in view and leaves the center open for reading.
-- The gallery includes both stills and a link to the full Home animation. MoDu uses local WebP files and adds no scripts or background processes.
+- **A Crossing in Ink (墨渡)** brings Chinese ink wash to Elsewhere in Light mode. A 36-second Home animation plays once and settles on the last ripple. The static 4K Chat wallpaper keeps the boat in view and leaves the center open for reading.
+- The gallery includes both stills and a link to the full Home animation. A Crossing in Ink uses local WebP files and adds no scripts or background processes.
 
 ## [1.7.3] - 2026-12-28
 

@@ -24,7 +24,7 @@ elsewhere/
 │   ├── the-shape-of-wind/           # 3840×2160 WebP (Home & Chat, Light & Dark)
 │   ├── the-sea-above-us/            # 3840×2160 WebP + feathered chat-column SVGs
 │   ├── no-fixed-sun/                # Cold-boot fallback SVGs + chat-column-dark.svg
-│   └── modu/                        # 1280×720 36s single-play Animated WebP Home + 3840×2160 static Chat
+│   └── a-crossing-in-ink/           # 1280×720 36s single-play Animated WebP Home + 3840×2160 static Chat
 ├── bridge/
 │   └── no-fixed-sun/                # Single physics core, renderer, MCP server & HTML builder
 └── themes/
@@ -35,7 +35,7 @@ elsewhere/
     ├── the-sea-above-us-light.json
     ├── the-sea-above-us-dark.json
     ├── no-fixed-sun-dark.json
-    └── modu-light.json
+    └── a-crossing-in-ink-light.json
 ```
 
 ---
@@ -44,11 +44,11 @@ elsewhere/
 
 Antigravity discovers enabled global plugins under `~/.gemini/config/plugins/<dir>/` (or `%USERPROFILE%\.gemini\config\plugins\<dir>\` on Windows) and loads up to 32 `themes/<id>.json` files per plugin:
 
-- **Paired Light/Dark Presets**: Two theme JSON files sharing the same `label` with `"mode": "light"` and `"mode": "dark"` register as one paired preset that tracks the app's appearance setting automatically. `No Fixed Sun` ships `"mode": "dark"` only; `MoDu` ships `"mode": "light"` only.
+- **Paired Light/Dark Presets**: Two theme JSON files sharing the same `label` with `"mode": "light"` and `"mode": "dark"` register as one paired preset that tracks the app's appearance setting automatically. `No Fixed Sun` ships `"mode": "dark"` only; `A Crossing in Ink` ships `"mode": "light"` only.
 - **Asset Formats & Limits**:
-  - `.webp`, `.png`, `.jpg`, `.jpeg` up to **4 MiB** per file. All 12 static wallpapers for Themes 01–03 are `3840×2160` WebP files ranging from `0.45 MiB` to `1.74 MiB`; `MoDu` pairs a `1280×720` 36-second single-play Animated WebP (`3.96 MiB`, `loop = 1`) for Home with a `3840×2160` static WebP (`0.47 MiB`) for Chat.
+  - `.webp`, `.png`, `.jpg`, `.jpeg` up to **4 MiB** per file. All 12 static wallpapers for Themes 01–03 are `3840×2160` WebP files ranging from `0.45 MiB` to `1.74 MiB`; `A Crossing in Ink` pairs a `1280×720` 36-second single-play Animated WebP (`3.96 MiB`, `loop = 1`) for Home with a `3840×2160` static WebP (`0.47 MiB`) for Chat.
   - `.svg` up to **512 KiB** (`524,288 B`) per file, rendered solely through `<img src="data:image/svg+xml,...">` in browser secure image mode (scripts and external subresources are blocked; inline CSS `@keyframes`, inline base64 textures, and `@media (prefers-reduced-motion: reduce)` run natively).
-- **Home Vertical Fade Mask**: Antigravity fades `wallpapers.home` into `seeds.background` (`100%` opacity at `0–12%`, `60%` at `35%`, `25%` at `55%`, `7%` at `72%`, `0%` at `85–100%`). All five themes account for this fade. In MoDu's final frame, the pine and the last ripple sit in the upper half of the image.
+- **Home Vertical Fade Mask**: Antigravity fades `wallpapers.home` into `seeds.background` (`100%` opacity at `0–12%`, `60%` at `35%`, `25%` at `55%`, `7%` at `72%`, `0%` at `85–100%`). All five themes account for this fade. In the final frame of `A Crossing in Ink`, the pine and the last ripple sit in the upper half of the image.
 - **Reading Column Layer (`wallpapers.chatColumn`)**: Layered above `wallpapers.chat` and anchored to the conversation prose column (`3rem` wider than text on each side). `The Sea Above Us` and `No Fixed Sun` use lightweight feathered SVG column backings (`0.6–1.6 KiB`) to preserve comfortable reading contrast across window widths without applying a uniform veil over peripheral subjects.
 
 ---

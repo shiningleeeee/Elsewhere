@@ -1,6 +1,6 @@
 {
-  "id": "modu-light",
-  "label": "MoDu",
+  "id": "a-crossing-in-ink-light",
+  "label": "A Crossing in Ink",
   "mode": "light",
   "seeds": {
     "background": "#F7F3E8",
@@ -44,12 +44,12 @@
   },
   "wallpapers": {
     "home": {
-      "src": "assets/modu/home-light.webp",
+      "src": "assets/a-crossing-in-ink/home-light.webp",
       "rendering": "auto",
       "opacity": 1
     },
     "chat": {
-      "src": "assets/modu/chat-light.webp",
+      "src": "assets/a-crossing-in-ink/chat-light.webp",
       "rendering": "auto",
       "opacity": 1
     }

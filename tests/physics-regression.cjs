@@ -94,24 +94,39 @@ test('2-body circular (10 yr), eccentric (e=0.90 & e=0.95), and 24-seed 3-body c
   assert.ok(maxH <= 524288 && maxC <= 524288);
 });
 
-test('Standalone HTML preview matches canonical modules & all 7 themes resolve valid assets', () => {
+test('Standalone HTML preview matches canonical modules', () => {
   execFileSync(process.execPath, [path.join(BRIDGE, 'build-preview.cjs'), '--check'], { stdio: 'pipe' });
+});
 
+test('All shipped theme variants resolve cold-boot assets within host limits', () => {
   const themesDir = path.join(REPO_ROOT, 'themes');
   const files = fs.readdirSync(themesDir).filter(f => f.endsWith('.json')).sort();
-  assert.equal(files.length, 7);
-  const seen = new Set();
+  const expected = {
+    'Silent Orbit': ['light', 'dark'],
+    'The Shape of Wind': ['light', 'dark'],
+    'The Sea Above Us': ['light', 'dark'],
+    'No Fixed Sun': ['dark'],
+    'MoDu': ['light'],
+  };
+  const variants = [];
   for (const f of files) {
     const obj = JSON.parse(fs.readFileSync(path.join(themesDir, f), 'utf8'));
-    assert.ok(!seen.has(obj.id), 'Unique theme id: ' + obj.id);
-    seen.add(obj.id);
+    variants.push([obj.label, obj.mode]);
     assert.equal(f, obj.id + '.json');
-    for (const wp of Object.values(obj.wallpapers || {})) {
+    assert.ok(obj.wallpapers?.home?.src && obj.wallpapers?.chat?.src, 'Missing Home or Chat: ' + f);
+    if (obj.label === 'MoDu') {
+      assert.equal(obj.id, 'modu-light');
+      assert.equal(obj.wallpapers.home.src, 'assets/modu/home-light.webp');
+      assert.equal(obj.wallpapers.chat.src, 'assets/modu/chat-light.webp');
+    }
+    for (const wp of Object.values(obj.wallpapers)) {
       assert.ok(!wp.src.includes('live-'), 'Cold-boot theme must not point to live-*.svg');
       const full = path.join(REPO_ROOT, wp.src);
       assert.ok(fs.existsSync(full), 'Missing asset: ' + wp.src);
       const sz = fs.statSync(full).size;
-      assert.ok(sz <= (wp.src.endsWith('.svg') ? 524288 : 4194304));
+      assert.ok(sz > 0 && sz <= (wp.src.endsWith('.svg') ? 524288 : 4194304), wp.src);
     }
   }
+  const pairs = Object.entries(expected).flatMap(([label, modes]) => modes.map(mode => [label, mode]));
+  assert.deepEqual(variants.sort(), pairs.sort());
 });

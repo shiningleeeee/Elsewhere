@@ -14,7 +14,7 @@ A collection of atmospheric themes for <a href="https://antigravity.google">Anti
 </p>
 
 <p>
-<code>v1.7.3</code> &nbsp;·&nbsp; <a href="LICENSE">MIT License</a> &nbsp;·&nbsp; <a href="#installation">Installation</a> &nbsp;·&nbsp; <a href="#no-fixed-sun">Live Three-Body Simulation</a> &nbsp;·&nbsp; <a href="CHANGELOG.md">Changelog</a>
+<code>v1.8.0</code> &nbsp;·&nbsp; <a href="LICENSE">MIT License</a> &nbsp;·&nbsp; <a href="#installation">Installation</a> &nbsp;·&nbsp; <a href="#no-fixed-sun">Live Three-Body Simulation</a> &nbsp;·&nbsp; <a href="#modu">MoDu 墨渡</a> &nbsp;·&nbsp; <a href="CHANGELOG.md">Changelog</a>
 </p>
 
 <br />
@@ -121,6 +121,23 @@ Every new universe begins with a different future.
 
 ---
 
+<a id="modu"></a>
+
+### 05 · MoDu
+*墨渡* &nbsp;·&nbsp; *Light mode only*
+
+> *The boat has vanished into mist. One last drop of ink troubles the water.*
+
+A Chinese ink-wash landscape in the warm tones of Xuan paper and pine-soot ink. On **Home**, rain breaks the reflection of a pine. The view rises to follow a lone boat into the mist, then rests on the last ripple. In **Chat**, the boat stays on the left, leaving an open stretch of river for the conversation.
+
+| Home · Light (final frame) | Chat · Light |
+| :---: | :---: |
+| <img src="docs/previews/modu-home-light.webp" alt="A last ripple beneath a pine on a misty river" width="440" /> | <img src="docs/previews/modu-chat-light.webp" alt="A lone boat leaves a white wake across the ink-dark reflection of a cliff" width="440" /> |
+
+[Watch the Home animation](assets/modu/home-light.webp) · 36 seconds, plays once · [View the 4K Chat wallpaper](assets/modu/chat-light.webp)
+
+---
+
 ## Installation
 
 Clone the repository into Antigravity's global plugins folder under the directory name `elsewhere`:
@@ -144,10 +161,11 @@ agy plugin install https://github.com/shiningleeeee/Elsewhere
 
 1. Open Antigravity and go to **Customizations / Plugins → Elsewhere** (if the newly cloned folder does not appear yet, refresh or restart Antigravity once).
 2. Make sure **Elsewhere** is **Enabled** (this also starts `No Fixed Sun`'s built-in `agy-node` engine automatically).
-3. Under **Themes**, click **Apply** on **Silent Orbit**, **The Shape of Wind**, **The Sea Above Us**, or **No Fixed Sun**.
+3. Under **Themes**, click **Apply** on **Silent Orbit**, **The Shape of Wind**, **The Sea Above Us**, **No Fixed Sun**, or **MoDu**.
 4. Switch themes or return to `Default` anytime in **Settings → Appearance → Preset**.
    - **Silent Orbit**, **The Shape of Wind**, and **The Sea Above Us** follow Antigravity's Light / Dark mode automatically.
    - **No Fixed Sun** supports **Dark mode only**.
+   - **MoDu** supports **Light mode only**.
 
 <a id="updating"></a>
 
@@ -213,7 +231,7 @@ You can invoke these naturally in Antigravity chat, for example:
 <summary>Architecture, physics, and known limitations</summary>
 <br />
 
-- **Zero external dependencies**: Static themes use `3840×2160` WebP assets (`<= 1.74 MiB`, well within Antigravity's `4 MiB` limit). `No Fixed Sun` streams `1920×1080` pure CSS `@keyframes` SVGs (`<= 512 KiB`, zero SMIL, native `prefers-reduced-motion: reduce`) using Antigravity's built-in `agy-node` runtime.
+- **Zero external dependencies**: The photographic themes use `3840×2160` WebP assets up to `1.74 MiB`. MoDu pairs a `1280×720` animated WebP (`3.96 MiB`) for Home with a `3840×2160` still (`483 KiB`) for Chat. It adds no scripts or background processes. No Fixed Sun streams `1920×1080` CSS-animated SVGs (up to `512 KiB`, with native `prefers-reduced-motion: reduce`) using Antigravity's built-in `agy-node` runtime.
 - **Physics & numerical checks**: `bridge/no-fixed-sun/free.js` integrates three gravitating stars and a massless test planet using Yoshida (1990) 4th-order composition with compact-support Hernquist–Katz / Springel W₂ softening (`h_s = 0.040 AU` star–star, `0.030 AU` planet–star). Across 24 random seeds (3,240 simulated days each), median relative 3-star energy drift is `2.6 × 10⁻⁷` (max `1.9 × 10⁻⁶`).
 - **Climate model scope**: Surface temperature (`℃`) uses a simplified gray-body Stefan–Boltzmann equilibrium with an Earth-like `+33 K` greenhouse offset, a linear ice-albedo ramp below `0 ℃`, and a 14-day thermal lag—intended for atmospheric storytelling rather than a 3D climate simulation.
 - **Playback & host trade-offs**: Antigravity renders SVG wallpapers in secure `<img>` mode without exposing a live frame clock or cross-fading swaps. Segments run `75–180 s` with brief dark-sky endpoint transitions aligned to civilization-rebirth seams when available; actual frame pacing and scroll smoothness depend on host hardware and OS scaling.
@@ -230,5 +248,5 @@ For full implementation details, formulas, and architecture trade-offs, see:
 ## License & Credits
 
 - **License**: Released under the [MIT License](LICENSE) © 2026 [Xiang Li](https://github.com/shiningleeeee).
-- **Visual Assets**: The 4K static atmospheric wallpapers for **Silent Orbit**, **The Shape of Wind**, and **The Sea Above Us** are bespoke generative/digital landscape artworks curated and composed for Elsewhere; **No Fixed Sun** visuals and procedural starfields are rendered directly from the repository's SVG/JS engine.
+- **Visual Assets**: **Silent Orbit**, **The Shape of Wind**, and **The Sea Above Us** feature 4K digital landscapes composed for Elsewhere. The repository's SVG/JS engine renders **No Fixed Sun** and its starfields. **MoDu** pairs a rendered ink-wash animation with a separate still composition.
 - **Scientific & Literary Inspiration**: Symplectic 4th-order integration follows Yoshida (1990); compact-support cubic-spline gravitational softening follows Hernquist & Katz (1989) and Springel (2005); the era taxonomy (`恒纪元` / `乱纪元` / `脱水` / `浸泡` / `三日凌空` / `三飞星`) pays homage to Liu Cixin's *The Three-Body Problem*.

@@ -1,0 +1,57 @@
+{
+  "id": "modu-light",
+  "label": "MoDu",
+  "mode": "light",
+  "seeds": {
+    "background": "#F7F3E8",
+    "foreground": "#292A27",
+    "primary": "#343632",
+    "primaryForeground": "#FCFAF3",
+    "codeForeground": "#323330",
+    "sidebar": "#EEE9DC",
+    "card": "#FAF7EF",
+    "homeGlow": "#00000000",
+    "border": "#38372F24",
+    "cardBorder": "#38372F2B",
+    "link": "#394A46",
+    "success": "#39483B",
+    "warning": "#665027",
+    "error": "#743C32",
+    "sidebarStrong": "#E5DECE",
+    "cardStrong": "#F1ECDF",
+    "borderStrong": "#38372F42",
+    "cardBorderStrong": "#38372F4C"
+  },
+  "syntax": {
+    "comment": "#69685F",
+    "punctuation": "#54554F",
+    "property": "#31443F",
+    "deleted": "#723D36",
+    "inserted": "#3D5042",
+    "tag": "#2A302C",
+    "constant": "#494237",
+    "number": "#5D4D39",
+    "string": "#43503F",
+    "attrName": "#424539",
+    "builtin": "#3B4542",
+    "operator": "#45443D",
+    "variable": "#292A27",
+    "attrValue": "#52473B",
+    "keyword": "#242823",
+    "function": "#344741",
+    "className": "#3D4039",
+    "regex": "#463E35"
+  },
+  "wallpapers": {
+    "home": {
+      "src": "assets/modu/home-light.webp",
+      "rendering": "auto",
+      "opacity": 1
+    },
+    "chat": {
+      "src": "assets/modu/chat-light.webp",
+      "rendering": "auto",
+      "opacity": 1
+    }
+  }
+}

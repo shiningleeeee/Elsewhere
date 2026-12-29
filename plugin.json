@@ -1,8 +1,8 @@
 {
   "name": "elsewhere",
   "displayName": "Elsewhere",
-  "description": "Stay here. Be elsewhere. — Atmospheric photographic and Newtonian cosmic UI themes for quiet, focused work.",
-  "version": "1.7.3",
+  "description": "Stay here. Be elsewhere. — Photographic landscapes, Chinese ink wash, and a living three-body simulation for quiet, focused work.",
+  "version": "1.8.0",
   "logo": "assets/logo.svg",
   "author": {
     "name": "Xiang Li",

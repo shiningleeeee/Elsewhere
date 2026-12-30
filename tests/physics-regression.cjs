@@ -107,6 +107,7 @@ test('All shipped theme variants resolve cold-boot assets within host limits', (
     'The Sea Above Us': ['light', 'dark'],
     'No Fixed Sun': ['dark'],
     'A Crossing in Ink': ['light'],
+    'Nevermore': ['dark'],
   };
   const variants = [];
   for (const f of files) {
@@ -118,6 +119,16 @@ test('All shipped theme variants resolve cold-boot assets within host limits', (
       assert.equal(obj.id, 'a-crossing-in-ink-light');
       assert.equal(obj.wallpapers.home.src, 'assets/a-crossing-in-ink/home-light.webp');
       assert.equal(obj.wallpapers.chat.src, 'assets/a-crossing-in-ink/chat-light.webp');
+    }
+    if (obj.label === 'Nevermore') {
+      assert.equal(obj.id, 'nevermore-dark');
+      assert.equal(obj.wallpapers.home.src, 'assets/nevermore/home-dark.webp');
+      assert.equal(obj.wallpapers.chat.src, 'assets/nevermore/chat-dark.webp');
+      assert.equal(obj.wallpapers.chatColumn?.src, 'assets/nevermore/chat-column-dark.svg');
+      const raw = fs.readFileSync(path.join(REPO_ROOT, obj.wallpapers.home.src));
+      const animIdx = raw.indexOf(Buffer.from('ANIM'));
+      assert.ok(animIdx > 12, 'Nevermore Home WebP missing ANIM chunk');
+      assert.equal(raw.readUInt16LE(animIdx + 12), 1, 'Nevermore Home WebP must have loop=1');
     }
     for (const wp of Object.values(obj.wallpapers)) {
       assert.ok(!wp.src.includes('live-'), 'Cold-boot theme must not point to live-*.svg');

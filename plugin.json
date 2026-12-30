@@ -1,8 +1,8 @@
 {
   "name": "elsewhere",
   "displayName": "Elsewhere",
-  "description": "Stay here. Be elsewhere. — Photographic landscapes, Chinese ink wash, and a living three-body simulation for quiet, focused work.",
-  "version": "1.8.1",
+  "description": "Stay here. Be elsewhere. — Photographic landscapes, Chinese ink wash, Victorian Gothic, and a living three-body simulation for quiet, focused work.",
+  "version": "1.9.0",
   "logo": "assets/logo.svg",
   "author": {
     "name": "Xiang Li",

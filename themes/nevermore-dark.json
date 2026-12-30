@@ -1,0 +1,62 @@
+{
+  "id": "nevermore-dark",
+  "label": "Nevermore",
+  "mode": "dark",
+  "seeds": {
+    "background": "#0D0E12",
+    "foreground": "#E8E3DE",
+    "primary": "#C3A095",
+    "primaryForeground": "#111116",
+    "codeForeground": "#E6E3DF",
+    "sidebar": "#111116",
+    "card": "#222027",
+    "homeGlow": "#512F3E28",
+    "border": "#68616ECC",
+    "cardBorder": "#746C7ACC",
+    "link": "#BFCFEA",
+    "success": "#B3CDB8",
+    "warning": "#E4C18E",
+    "error": "#F0A4AA",
+    "sidebarStrong": "#0A0A0F",
+    "cardStrong": "#28252E",
+    "borderStrong": "#807887E6",
+    "cardBorderStrong": "#8D8594E6"
+  },
+  "syntax": {
+    "comment": "#A6A1AE",
+    "punctuation": "#ADA7B0",
+    "property": "#C5BFC3",
+    "deleted": "#F0A4AA",
+    "inserted": "#B3CDB8",
+    "tag": "#DFABB9",
+    "constant": "#B4C7DE",
+    "number": "#B4C7DE",
+    "string": "#B9D2C9",
+    "attrName": "#D9C6AB",
+    "builtin": "#B4C7DE",
+    "operator": "#C5BFC3",
+    "variable": "#E6E3DF",
+    "attrValue": "#B9D2C9",
+    "keyword": "#E2B3C1",
+    "function": "#D9C6AB",
+    "className": "#DFABB9",
+    "regex": "#E4C18E"
+  },
+  "wallpapers": {
+    "home": {
+      "src": "assets/nevermore/home-dark.webp",
+      "rendering": "auto",
+      "opacity": 1
+    },
+    "chat": {
+      "src": "assets/nevermore/chat-dark.webp",
+      "rendering": "auto",
+      "opacity": 1
+    },
+    "chatColumn": {
+      "src": "assets/nevermore/chat-column-dark.svg",
+      "rendering": "auto",
+      "opacity": 1
+    }
+  }
+}

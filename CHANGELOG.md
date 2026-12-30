@@ -2,6 +2,15 @@
 
 All notable changes to **Elsewhere** are documented in this file.
 
+## [1.9.0] - 2026-12-30
+
+### Added
+
+- **Nevermore (永不复焉)** joins Elsewhere as its sixth theme (**Dark mode only**), inspired by Edgar Allan Poe's *The Raven*.
+  - **Home (`assets/nevermore/home-dark.webp`)**: An 11-second, 190-frame, `1920×1080` single-play Animated WebP (`3.15 MiB`, `ANIM loop = 1`) following a feathered raven from a foggy Victorian street past an amber study window, through the carved garnet rose window, to rest on the inner stone sill—with a subtle `280 ms` delayed near-wing shadow on the upper-right fluted columns before settling cleanly onto the final resting still.
+  - **Chat (`assets/nevermore/chat-dark.webp` + `assets/nevermore/chat-column-dark.svg`)**: A static `1920×1080` inset composition (`134 KiB`) that keeps the perched raven intact across wide, `4:3`, narrow-split, and open right-panel viewports, paired with a `583 B` feathered reading-column backing and charcoal/aged-lead/garnet dark palette (`>= 4.5:1` prose/link/code contrast, `>= 3.0:1` control borders).
+  - **Zero runtime overhead**: Uses local WebP and SVG assets only—adds no scripts, MCP servers, or background processes.
+
 ## [1.8.1] - 2026-12-30
 
 ### Improved

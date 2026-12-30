@@ -14,7 +14,7 @@ A collection of atmospheric themes for <a href="https://antigravity.google">Anti
 </p>
 
 <p>
-<code>v1.8.0</code> &nbsp;·&nbsp; <a href="LICENSE">MIT License</a> &nbsp;·&nbsp; <a href="#installation">Installation</a> &nbsp;·&nbsp; <a href="#no-fixed-sun">Live Three-Body Simulation</a> &nbsp;·&nbsp; <a href="#a-crossing-in-ink">A Crossing in Ink 墨渡</a> &nbsp;·&nbsp; <a href="CHANGELOG.md">Changelog</a>
+<code>v1.8.1</code> &nbsp;·&nbsp; <a href="LICENSE">MIT License</a> &nbsp;·&nbsp; <a href="#installation">Installation</a> &nbsp;·&nbsp; <a href="#no-fixed-sun">Live Three-Body Simulation</a> &nbsp;·&nbsp; <a href="#a-crossing-in-ink">A Crossing in Ink 墨渡</a> &nbsp;·&nbsp; <a href="CHANGELOG.md">Changelog</a>
 </p>
 
 <br />
@@ -233,7 +233,7 @@ You can invoke these naturally in Antigravity chat, for example:
 <summary>Architecture, physics, and known limitations</summary>
 <br />
 
-- **Zero external dependencies**: The photographic themes use `3840×2160` WebP assets up to `1.74 MiB`. A Crossing in Ink pairs a `1280×720` animated WebP (`3.96 MiB`) for Home with a `3840×2160` still (`483 KiB`) for Chat. It adds no scripts or background processes. No Fixed Sun streams `1920×1080` CSS-animated SVGs (up to `512 KiB`, with native `prefers-reduced-motion: reduce`) using Antigravity's built-in `agy-node` runtime.
+- **Zero external dependencies**: The photographic themes use `3840×2160` WebP assets up to `1.74 MiB`. A Crossing in Ink pairs a `1280×720` animated WebP (`3.99 MiB`) for Home with a `3840×2160` still (`483 KiB`) for Chat. It adds no scripts or background processes. No Fixed Sun streams `1920×1080` CSS-animated SVGs (up to `512 KiB`, with native `prefers-reduced-motion: reduce`) using Antigravity's built-in `agy-node` runtime.
 - **Physics & numerical checks**: `bridge/no-fixed-sun/free.js` integrates three gravitating stars and a massless test planet using Yoshida (1990) 4th-order composition with compact-support Hernquist–Katz / Springel W₂ softening (`h_s = 0.040 AU` star–star, `0.030 AU` planet–star). Across 24 random seeds (3,240 simulated days each), median relative 3-star energy drift is `2.6 × 10⁻⁷` (max `1.9 × 10⁻⁶`).
 - **Climate model scope**: Surface temperature (`℃`) uses a simplified gray-body Stefan–Boltzmann equilibrium with an Earth-like `+33 K` greenhouse offset, a linear ice-albedo ramp below `0 ℃`, and a 14-day thermal lag—intended for atmospheric storytelling rather than a 3D climate simulation.
 - **Playback & host trade-offs**: Antigravity renders SVG wallpapers in secure `<img>` mode without exposing a live frame clock or cross-fading swaps. Segments run `75–180 s` with brief dark-sky endpoint transitions aligned to civilization-rebirth seams when available; actual frame pacing and scroll smoothness depend on host hardware and OS scaling.

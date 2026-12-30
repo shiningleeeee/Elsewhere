@@ -2,6 +2,12 @@
 
 All notable changes to **Elsewhere** are documented in this file.
 
+## [1.8.1] - 2026-12-30
+
+### Improved
+
+- **A Crossing in Ink (墨渡) Home Exit Pacing (`assets/a-crossing-in-ink/home-light.webp`)**: Refined the boat's departure so it maintains its heading, decelerates naturally as the ferryman rests the oar, and fades gradually into the river mist—reflection, wake, and hull in turn—instead of accelerating toward the horizon. Preserves the opening rain, camera rise, final ink drop, 36-second single-play runtime (`641` frames, `3.99 MiB`, `1280×720`, `loop = 1`), and static 4K Chat wallpaper unchanged.
+
 ## [1.8.0] - 2026-12-29
 
 ### Added
